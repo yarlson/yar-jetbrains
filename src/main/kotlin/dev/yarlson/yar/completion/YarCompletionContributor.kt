@@ -114,17 +114,18 @@ class YarCompletionContributor : CompletionContributor() {
             )
 
             private val STDLIB_PACKAGES = listOf(
-                "strings" to "string manipulation",
-                "utf8" to "UTF-8 decoding",
-                "conv" to "type conversions",
-                "sort" to "sorting",
-                "path" to "path manipulation",
-                "fs" to "filesystem operations",
-                "process" to "process execution",
-                "env" to "environment variables",
-                "stdio" to "stderr output",
-                "net" to "TCP networking",
-                "testing" to "test framework",
+                "std/strings" to "string manipulation",
+                "std/utf8" to "UTF-8 decoding",
+                "std/conv" to "type conversions",
+                "std/sort" to "sorting",
+                "std/path" to "path manipulation",
+                "std/fs" to "filesystem operations",
+                "std/io" to "stream interfaces",
+                "std/process" to "process execution",
+                "std/env" to "environment variables",
+                "std/stdio" to "stderr output",
+                "std/net" to "TCP networking",
+                "std/testing" to "test framework",
             )
         }
     }
@@ -170,6 +171,13 @@ class YarCompletionContributor : CompletionContributor() {
                                 .withIcon(YarIcons.FILE)
                         )
                     }
+                    is YarErrorDecl -> child.name?.let { name ->
+                        result.addElement(
+                            LookupElementBuilder.create(name)
+                                .withTypeText("error")
+                                .withIcon(YarIcons.FILE)
+                        )
+                    }
                 }
             }
 
@@ -192,7 +200,7 @@ class YarCompletionContributor : CompletionContributor() {
                             param.name?.let { name ->
                                 result.addElement(
                                     LookupElementBuilder.create(name)
-                                        .withTypeText(param.typeExpr?.text ?: "")
+                                        .withTypeText(param.typeExpr.text)
                                         .withIcon(YarIcons.FILE)
                                 )
                             }
@@ -213,7 +221,7 @@ class YarCompletionContributor : CompletionContributor() {
                             param.name?.let { name ->
                                 result.addElement(
                                     LookupElementBuilder.create(name)
-                                        .withTypeText(param.typeExpr?.text ?: "")
+                                        .withTypeText(param.typeExpr.text)
                                         .withIcon(YarIcons.FILE)
                                 )
                             }

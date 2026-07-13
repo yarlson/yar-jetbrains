@@ -20,7 +20,7 @@ import static dev.yarlson.yar.psi.YarTypes.*;
 WHITE_SPACE=[\s]+
 LINE_COMMENT="//"[^\r\n]*
 INTEGER_LITERAL=[0-9]+
-IDENTIFIER=[a-zA-Z_][a-zA-Z0-9_]*
+IDENTIFIER=[_\p{L}][_\p{L}0-9]*
 STRING_LITERAL=\"([^\"\\\r\n]|\\[ntr0\\\"])*\"
 UNTERMINATED_STRING=\"([^\"\\\r\n]|\\[ntr0\\\"])*
 CHAR_LITERAL='([^'\\\r\n]|\\[ntr0\\\\'])'

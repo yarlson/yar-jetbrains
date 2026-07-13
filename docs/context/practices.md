@@ -6,27 +6,30 @@
 - New Yar surface features such as `taskgroup`, `spawn`, and `chan[T]` should be added in the grammar and lexer first, then reflected in token sets, completion, docs, and parser fixtures.
 - Generated Java code goes to `src/main/gen/` and is excluded from version-controlled source sets (cleaned on `gradle clean`).
 - PSI element classes use Grammar-Kit's `mixin` and `implements` attributes to wire in `YarNamedElement` / `YarNamedElementImpl` for declarations that need naming/rename support.
+- `YAR_REVISION` pins the authoritative compiler revision; `scripts/verify-yar-compat.sh` archives that revision's recursive syntax-surface fixture and requires every file to parse without PSI errors.
 
 ## PSI and References
 
 - Reference resolution follows a three-tier chain: local scope (walking up through blocks, functions, for-loops, match arms, closures, error handlers), file-level top-level declarations, then cross-package resolution via imported packages.
-- Cross-package resolution matches the import's package name against `package` declarations in all project `.yar` files, then resolves the symbol within matching files.
+- Cross-package resolution matches the import's package name against `package` declarations in all project `.yar` files, then resolves only `pub` top-level symbols within matching files.
 - References are provided through two mechanisms: PSI mixins (`YarIdentExprMixin`, `YarDotAccessMixin`, `YarStructLiteralExprMixin`, `YarNamedTypeMixin`) that override `getReference()` on composite elements, and `YarReferenceContributor` that creates references for leaf `IDENTIFIER` tokens.
 - References are not created for declaration names themselves, identifiers in package declarations, or field names in struct literal field initializers.
 - Dot-accessed identifiers and non-first identifiers in qualified names only get references when they represent cross-package access (the prefix matches an imported package name).
-- Top-level declarations (functions, structs, interfaces, enums) serve as resolution targets at both file and package scope.
+- Top-level declarations (functions, structs, interfaces, enums, and named errors) serve as resolution targets at both file and package scope.
 
 ## Highlighting Strategy
 
-- Token-level highlighting (keywords, literals, comments, operators) is handled by `YarSyntaxHighlighter`.
-- Semantic highlighting is layered on top via `YarAnnotator`, which annotates type names, function names, function calls, parameters, fields, enum cases, pub modifiers, and error literals.
-- Function call highlighting processes all `CallArgs` children in a `PostfixExpr`, supporting chained call highlighting (e.g., `a.b().c()`).
-- Qualified type names (e.g., `pkg.Type`) highlight only the last identifier as a type name.
+- Token-level highlighting (keywords, built-in types/constants, booleans, literals, comments, operators, and punctuation) is handled by `YarSyntaxHighlighter`.
+- Semantic highlighting is layered on top via `YarAnnotator`, mirroring the Yar Tree-sitter capture categories for namespaces, import paths, type names, type parameters, built-in types/functions, function and method declarations/calls, parameters, fields/properties, enum cases, constants, payload variables, and modifier keywords.
+- `return` annotations target only the keyword token so return-expression highlighting is not overwritten.
+- Function call highlighting processes all `CallArgs` children in a `PostfixExpr`, supporting chained call highlighting (e.g., `a.b().c()`) and generic call targets such as `chan_new[T](...)`.
+- Qualified type names (e.g., `pkg.Type`) highlight only the last identifier as a type name or built-in type.
 - All semantic annotations use `HighlightSeverity.INFORMATION` with `TextAttributesKey` mappings to standard IntelliJ defaults.
 
 ## Completion Strategy
 
 - Three completion providers run for all positions in Yar files: keywords, builtins (types, functions, stdlib packages), and local symbols.
+- Standard-library import completion uses the compiler-owned `std/<package>` spelling and must not advertise removed or bare-path packages.
 - Local symbol completion walks the same scope chain as reference resolution (enclosing blocks, function params, receivers, closure params, top-level declarations).
 
 ## External Tooling Integration
@@ -45,3 +48,8 @@
 
 - All extensions are registered in `plugin.xml` with no programmatic registration.
 - The plugin depends only on `com.intellij.modules.platform` and `com.intellij.modules.lang`.
+
+## Continuous Integration
+
+- GitHub Actions checks out the pinned Yar revision, runs the syntax compatibility gate, and runs `validatePlugin` on JDK 25.
+- Normal unit tests remain standalone; the compatibility test is activated by `YAR_COMPAT_FIXTURES` through the verification script.

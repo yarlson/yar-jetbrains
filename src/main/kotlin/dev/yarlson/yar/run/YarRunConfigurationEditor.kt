@@ -13,19 +13,19 @@ class YarRunConfigurationEditor(private val project: Project) : SettingsEditor<Y
 
     private val packagePathField = TextFieldWithBrowseButton().apply {
         addBrowseFolderListener(
-            "Select Package Directory",
-            "Select the directory containing the Yar package to run",
             project,
-            FileChooserDescriptorFactory.createSingleFolderDescriptor(),
+            FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle("Select Package Directory")
+                .withDescription("Select the directory containing the Yar package to run"),
         )
     }
 
     private val yarPathField = TextFieldWithBrowseButton().apply {
         addBrowseFolderListener(
-            "Select Yar Executable",
-            "Select the yar compiler executable",
             project,
-            FileChooserDescriptorFactory.createSingleFileDescriptor(),
+            FileChooserDescriptorFactory.createSingleFileOrExecutableAppDescriptor()
+                .withTitle("Select Yar Executable")
+                .withDescription("Select the yar compiler executable"),
         )
     }
 

@@ -5,12 +5,13 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 ## File Structure
 
 - A Yar file starts with a `package` declaration, followed by zero or more `import` declarations, followed by top-level declarations.
-- Top-level declarations: `struct`, `interface`, `enum`, `fn` (function). All may have an optional `pub` visibility modifier.
+- Top-level declarations: named `error`, `struct`, `interface`, `enum`, and `fn` (function). All may have an optional `pub` visibility modifier.
+- Identifiers may start with `_` or a Unicode letter and may continue with those characters or ASCII digits, matching the compiler lexer.
 
 ## Type System
 
 - Primitive/builtin types: `bool`, `i32`, `i64`, `str`, `void`, `noreturn`, `error`
-- Composite types: structs (with fields), interfaces (with methods), enums (with cases, optionally carrying fields)
+- Composite types: structs (with package-private or `pub` fields), interfaces (with methods), enums (with cases and inherently public payload fields)
 - Type constructors: pointers (`*T`), arrays (`[N]T`), slices (`[]T`), maps (`map[K]V`), channels (`chan[T]`), function types (`fn(T) R`), errorable types (`!T`)
 - Generic type parameters via bracket syntax: `Name[T]`
 
@@ -23,8 +24,8 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 
 ## Statements
 
-- Variable declarations: `var name Type = expr` and short declarations `name := expr`
-- Control flow: `if`/`else`, `for` (with optional C-style clause or condition), `break`, `continue`, `return`, `match`/`case`, `spawn`
+- Variable declarations: `var name Type`, optional initialization with `var name Type = expr`, and short declarations `name := expr`
+- Control flow: standalone blocks, `if`/`else`, `for` (with optional C-style clause or condition), `break`, `continue`, `return`, `match`/`case`, `spawn`
 - Assignment and expression statements
 
 ## Functions
@@ -39,6 +40,7 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 - Error propagation with `?` postfix operator
 - Error handling with `or |err| { ... }` suffix
 - Error literal expressions: `error.Name`
+- Package-level named errors: `error Name` and `pub error Name`; imported public errors are referenced as `pkg.Name`
 
 ## Builtin Functions
 
@@ -46,4 +48,4 @@ The completion provider offers these builtins: `print`, `panic`, `len`, `append`
 
 ## Standard Library Packages
 
-Known to completion: `strings`, `utf8`, `conv`, `sort`, `path`, `fs`, `process`, `env`, `stdio`, `net`, `testing`.
+Known to completion under the compiler-owned `std/` namespace: `strings`, `utf8`, `conv`, `sort`, `path`, `fs`, `io`, `process`, `env`, `stdio`, `net`, `testing`.

@@ -41,16 +41,20 @@ class YarStructureViewElement(private val element: PsiElement) :
             element.identifier?.text ?: "enum",
             null, YarIcons.FILE, null
         )
+        is YarErrorDecl -> PresentationData(
+            "error ${element.identifier?.text ?: "?"}",
+            null, YarIcons.FILE, null
+        )
         is YarFunctionDecl -> PresentationData(
             buildFunctionPresentation(element),
             null, YarIcons.FILE, null
         )
         is YarStructField -> PresentationData(
-            "${element.identifier?.text ?: "?"} ${element.typeExpr?.text ?: ""}",
+            "${if (element.pubModifier != null) "pub " else ""}${element.identifier.text} ${element.typeExpr.text}",
             null, YarIcons.FILE, null
         )
         is YarInterfaceMethod -> PresentationData(
-            "${element.identifier?.text ?: "?"}(${element.paramList?.text ?: ""})",
+            "${element.identifier.text}(${element.paramList?.text ?: ""})",
             null, YarIcons.FILE, null
         )
         is YarEnumCase -> PresentationData(
@@ -71,6 +75,8 @@ class YarStructureViewElement(private val element: PsiElement) :
                 PsiTreeUtil.getChildrenOfType(element, YarEnumDecl::class.java)
                     ?.forEach { children.add(YarStructureViewElement(it)) }
                 PsiTreeUtil.getChildrenOfType(element, YarFunctionDecl::class.java)
+                    ?.forEach { children.add(YarStructureViewElement(it)) }
+                PsiTreeUtil.getChildrenOfType(element, YarErrorDecl::class.java)
                     ?.forEach { children.add(YarStructureViewElement(it)) }
             }
             is YarStructDecl -> {
