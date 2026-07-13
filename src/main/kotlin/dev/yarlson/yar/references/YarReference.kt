@@ -190,6 +190,12 @@ class YarReference(element: PsiElement, rangeInElement: TextRange) :
                 return YarReference(element, TextRange(0, element.textLength))
             }
 
+            if (element is YarErrorLiteralExpr) {
+                val identifier = element.identifier ?: return null
+                val offset = identifier.startOffsetInParent
+                return YarReference(element, TextRange(offset, offset + identifier.textLength))
+            }
+
             // Accept structLiteralExpr composite element (from mixin)
             if (element is YarStructLiteralExpr) {
                 return createForStructLiteral(element)
@@ -295,6 +301,7 @@ class YarReference(element: PsiElement, rangeInElement: TextRange) :
                     is YarStructDecl -> if (child.name == name) return child
                     is YarInterfaceDecl -> if (child.name == name) return child
                     is YarEnumDecl -> if (child.name == name) return child
+                    is YarErrorDecl -> if (child.name == name) return child
                 }
             }
             return null
@@ -311,9 +318,18 @@ class YarReference(element: PsiElement, rangeInElement: TextRange) :
                 val pkgName = pkgDecl?.node?.findChildByType(YarTypes.IDENTIFIER)?.text ?: continue
                 if (pkgName != packageName) continue
                 val decl = findDeclInFile(psiFile, symbolName)
-                if (decl != null) return decl
+                if (decl != null && isPublicTopLevelDecl(decl)) return decl
             }
             return null
+        }
+
+        private fun isPublicTopLevelDecl(element: PsiElement): Boolean = when (element) {
+            is YarFunctionDecl -> element.pubModifier != null
+            is YarStructDecl -> element.pubModifier != null
+            is YarInterfaceDecl -> element.pubModifier != null
+            is YarEnumDecl -> element.pubModifier != null
+            is YarErrorDecl -> element.pubModifier != null
+            else -> false
         }
     }
 }

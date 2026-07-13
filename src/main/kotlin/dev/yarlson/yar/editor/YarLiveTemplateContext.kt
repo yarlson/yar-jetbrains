@@ -4,7 +4,7 @@ import com.intellij.codeInsight.template.TemplateActionContext
 import com.intellij.codeInsight.template.TemplateContextType
 import dev.yarlson.yar.psi.YarFile
 
-class YarLiveTemplateContext : TemplateContextType("YAR", "Yar") {
+class YarLiveTemplateContext : TemplateContextType("Yar") {
 
     override fun isInContext(context: TemplateActionContext): Boolean =
         context.file is YarFile

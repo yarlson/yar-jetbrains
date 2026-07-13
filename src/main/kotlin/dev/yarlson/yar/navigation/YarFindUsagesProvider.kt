@@ -29,6 +29,7 @@ class YarFindUsagesProvider : FindUsagesProvider {
         is YarStructDecl -> "struct"
         is YarInterfaceDecl -> "interface"
         is YarEnumDecl -> "enum"
+        is YarErrorDecl -> "error"
         is YarEnumCase -> "enum case"
         is YarStructField -> "field"
         is YarInterfaceMethod -> "method"

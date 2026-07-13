@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@v4
+        with:
+          path: yar-plugin
+
+      - name: Check out Yar
+        uses: actions/checkout@v4
+        with:
+          repository: yarlson/yar
+          fetch-depth: 0
+          path: yar
+
+      - name: Select declared Yar revision
+        run: git -C yar checkout "$(tr -d '[:space:]' <yar-plugin/YAR_REVISION)"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Yar language compatibility
+        run: ./scripts/verify-yar-compat.sh
+        working-directory: yar-plugin
+        env:
+          YAR_REPO: ${{ github.workspace }}/yar
+
+      - name: Validate plugin
+        run: ./gradlew validatePlugin
+        working-directory: yar-plugin

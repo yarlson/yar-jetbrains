@@ -1,9 +1,11 @@
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "2.1.10"
-    id("org.jetbrains.intellij.platform") version "2.13.1"
+    id("org.jetbrains.kotlin.jvm") version "2.4.0"
+    id("org.jetbrains.intellij.platform") version "2.16.0"
     id("org.jetbrains.grammarkit") version "2023.3.0.3"
 }
 
@@ -12,13 +14,16 @@ version = providers.gradleProperty("pluginVersion").get()
 
 kotlin {
     jvmToolchain(25)
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-    }
 }
 
 tasks.withType<JavaCompile> {
     options.release.set(21)
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+    }
 }
 
 repositories {
@@ -84,5 +89,15 @@ tasks {
 
     clean {
         delete("src/main/gen")
+    }
+
+    check {
+        dependsOn("verifyPluginProjectConfiguration", "verifyPluginStructure")
+    }
+
+    register("validatePlugin") {
+        group = "verification"
+        description = "Runs tests, plugin project checks, plugin structure checks, and IntelliJ Plugin Verifier."
+        dependsOn("check", "verifyPlugin")
     }
 }

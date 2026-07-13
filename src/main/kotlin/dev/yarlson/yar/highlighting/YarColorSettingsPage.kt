@@ -28,8 +28,15 @@ class YarColorSettingsPage : ColorSettingsPage {
     companion object {
         private val DESCRIPTORS = arrayOf(
             AttributesDescriptor("Keyword", YarSyntaxHighlighter.KEYWORD),
+            AttributesDescriptor("Function keyword", YarSyntaxHighlighter.KEYWORD_FUNCTION),
+            AttributesDescriptor("Coroutine keyword", YarSyntaxHighlighter.KEYWORD_COROUTINE),
+            AttributesDescriptor("Modifier keyword", YarSyntaxHighlighter.KEYWORD_MODIFIER),
+            AttributesDescriptor("Built-in type", YarSyntaxHighlighter.BUILTIN_TYPE),
+            AttributesDescriptor("Boolean", YarSyntaxHighlighter.BOOLEAN),
+            AttributesDescriptor("Built-in constant", YarSyntaxHighlighter.CONSTANT_BUILTIN),
             AttributesDescriptor("Number", YarSyntaxHighlighter.NUMBER),
             AttributesDescriptor("String", YarSyntaxHighlighter.STRING),
+            AttributesDescriptor("Character", YarSyntaxHighlighter.CHARACTER),
             AttributesDescriptor("Line comment", YarSyntaxHighlighter.COMMENT),
             AttributesDescriptor("Operator", YarSyntaxHighlighter.OPERATOR),
             AttributesDescriptor("Parentheses", YarSyntaxHighlighter.PARENTHESES),
@@ -37,56 +44,70 @@ class YarColorSettingsPage : ColorSettingsPage {
             AttributesDescriptor("Brackets", YarSyntaxHighlighter.BRACKETS),
             AttributesDescriptor("Comma", YarSyntaxHighlighter.COMMA),
             AttributesDescriptor("Dot", YarSyntaxHighlighter.DOT),
+            AttributesDescriptor("Colon", YarSyntaxHighlighter.COLON),
             AttributesDescriptor("Semicolon", YarSyntaxHighlighter.SEMICOLON),
+            AttributesDescriptor("Namespace", YarAnnotator.NAMESPACE),
+            AttributesDescriptor("Import path", YarAnnotator.PATH_STRING),
             AttributesDescriptor("Type name", YarAnnotator.TYPE_NAME),
+            AttributesDescriptor("Type parameter", YarAnnotator.TYPE_PARAMETER),
             AttributesDescriptor("Function name", YarAnnotator.FUNCTION_NAME),
+            AttributesDescriptor("Method name", YarAnnotator.FUNCTION_METHOD),
             AttributesDescriptor("Function call", YarAnnotator.FUNCTION_CALL),
+            AttributesDescriptor("Method call", YarAnnotator.FUNCTION_METHOD_CALL),
+            AttributesDescriptor("Built-in function", YarAnnotator.FUNCTION_BUILTIN),
             AttributesDescriptor("Parameter", YarAnnotator.PARAMETER),
+            AttributesDescriptor("Variable", YarAnnotator.VARIABLE),
             AttributesDescriptor("Field", YarAnnotator.FIELD),
-            AttributesDescriptor("Enum case", YarAnnotator.ENUM_CASE),
-            AttributesDescriptor("Error literal", YarAnnotator.ERROR_LITERAL),
-            AttributesDescriptor("pub modifier", YarAnnotator.PUB_MODIFIER),
+            AttributesDescriptor("Constant", YarAnnotator.CONSTANT),
         )
 
         private val ADDITIONAL_TAGS = mapOf(
+            "namespace" to YarAnnotator.NAMESPACE,
+            "path" to YarAnnotator.PATH_STRING,
             "typeName" to YarAnnotator.TYPE_NAME,
+            "builtinType" to YarAnnotator.BUILTIN_TYPE,
+            "typeParam" to YarAnnotator.TYPE_PARAMETER,
             "funcName" to YarAnnotator.FUNCTION_NAME,
+            "methodName" to YarAnnotator.FUNCTION_METHOD,
             "funcCall" to YarAnnotator.FUNCTION_CALL,
+            "methodCall" to YarAnnotator.FUNCTION_METHOD_CALL,
+            "builtinFunc" to YarAnnotator.FUNCTION_BUILTIN,
             "param" to YarAnnotator.PARAMETER,
+            "variable" to YarAnnotator.VARIABLE,
             "field" to YarAnnotator.FIELD,
-            "enumCase" to YarAnnotator.ENUM_CASE,
-            "errorLit" to YarAnnotator.ERROR_LITERAL,
-            "pub" to YarAnnotator.PUB_MODIFIER,
+            "constant" to YarAnnotator.CONSTANT,
+            "modifier" to YarAnnotator.KEYWORD_MODIFIER,
         )
 
         private val DEMO_TEXT = """
-package main
+package <namespace>main</namespace>
 
-import "strings"
+import <path>"strings"</path>
 
 // A simple struct with fields
-<pub>pub</pub> struct <typeName>User</typeName> {
-    <field>name</field> <typeName>str</typeName>
-    <field>age</field> <typeName>i32</typeName>
+<modifier>pub</modifier> struct <typeName>User</typeName>[<typeParam>T</typeParam>] {
+    <field>name</field> <builtinType>str</builtinType>
+    <field>age</field> <builtinType>i32</builtinType>
+    <field>payload</field> <typeParam>T</typeParam>
 }
 
 enum <typeName>Status</typeName> {
-    <enumCase>Active</enumCase>
-    <enumCase>Inactive</enumCase> { <field>reason</field> <typeName>str</typeName> }
+    <typeName>Active</typeName>
+    <typeName>Inactive</typeName> { <field>reason</field> <builtinType>str</builtinType> }
 }
 
 interface <typeName>Greeter</typeName> {
-    <funcName>greet</funcName>(<param>name</param> <typeName>str</typeName>) !<typeName>str</typeName>
+    <methodName>greet</methodName>(<param>name</param> <builtinType>str</builtinType>) !<builtinType>str</builtinType>
 }
 
-fn (<param>u</param> <typeName>User</typeName>) <funcName>greet</funcName>(<param>name</param> <typeName>str</typeName>) !<typeName>str</typeName> {
-    if <funcCall>strings</funcCall>.<funcCall>contains</funcCall>(<param>name</param>, " ") {
-        return <errorLit>error.InvalidName</errorLit>
+fn (<param>u</param> <typeName>User</typeName>[<builtinType>str</builtinType>]) <funcName>greet</funcName>(<param>name</param> <builtinType>str</builtinType>) !<builtinType>str</builtinType> {
+    if strings.<methodCall>contains</methodCall>(<param>name</param>, " ") {
+        return error.<constant>InvalidName</constant>
     }
     return <param>u</param>.<field>name</field> + ": hello, " + <param>name</param>
 }
 
-fn <funcName>classify</funcName>(<param>ch</param> <typeName>i32</typeName>) <typeName>str</typeName> {
+fn <funcName>classify</funcName>(<param>ch</param> <builtinType>i32</builtinType>) <builtinType>str</builtinType> {
     // Character literals produce i32 values
     if <param>ch</param> >= 'a' && <param>ch</param> <= 'z' {
         return "lower"
@@ -94,16 +115,22 @@ fn <funcName>classify</funcName>(<param>ch</param> <typeName>i32</typeName>) <ty
     return "other"
 }
 
-<pub>pub</pub> fn <funcName>main</funcName>() <typeName>i32</typeName> {
-    user := <typeName>User</typeName>{<field>name</field>: "Alice", <field>age</field>: 30}
-    msg := user.<funcCall>greet</funcCall>("Bob") or |err| {
-        <funcCall>print</funcCall>("error\n")
+<modifier>pub</modifier> fn <funcName>main</funcName>() <builtinType>i32</builtinType> {
+    ch := chan[<builtinType>i32</builtinType>]
+    queue := <builtinFunc>chan_new</builtinFunc>[<builtinType>i32</builtinType>](1)
+    scores := map[<builtinType>str</builtinType>]<builtinType>i32</builtinType>{<field>"alice"</field>: 1}
+    user := <typeName>User</typeName>[<builtinType>str</builtinType>]{<field>name</field>: "Alice", <field>age</field>: 30, <field>payload</field>: "x"}
+    msg := user.<methodCall>greet</methodCall>("Bob") or |<variable>err</variable>| {
+        <builtinFunc>print</builtinFunc>("error\n")
         return 1
     }
-    <funcCall>print</funcCall>(msg)
+    <builtinFunc>print</builtinFunc>(msg)
+    taskgroup <builtinType>void</builtinType> {
+        spawn <builtinFunc>print</builtinFunc>(msg)
+    }
     // Implicit pointer dereference: p.field works for *Struct
-    p := &<typeName>User</typeName>{<field>name</field>: "Bob", <field>age</field>: 25}
-    <funcCall>print</funcCall>(p.<field>name</field>)
+    p := &<typeName>User</typeName>[<builtinType>str</builtinType>]{<field>name</field>: "Bob", <field>age</field>: 25, <field>payload</field>: "y"}
+    <builtinFunc>print</builtinFunc>(p.<field>name</field>)
     return 0
 }
 """.trimIndent()

@@ -6,8 +6,8 @@ IntelliJ IDEA language support plugin for the [Yar](https://yarlson.dev) program
 
 ### Syntax & Highlighting
 
-- Lexer-based syntax highlighting for keywords, strings, numbers, comments, operators, delimiters
-- Semantic highlighting for type names, function names/calls, parameters, fields, enum cases, error literals, `pub` modifier
+- Lexer-based syntax highlighting for keywords, built-in types/constants, booleans, strings, characters, numbers, comments, operators, and delimiters
+- Semantic highlighting aligned with Yar Tree-sitter captures: namespaces, import paths, type names, type parameters, built-in types/functions, function and method declarations/calls, parameters, fields/properties, enum cases, constants, and payload variables
 - Configurable color scheme (Settings > Editor > Color Scheme > Yar)
 
 ### Editor
@@ -23,7 +23,7 @@ IntelliJ IDEA language support plugin for the [Yar](https://yarlson.dev) program
 
 ### Navigation
 
-- Structure view with structs (fields), interfaces (methods), enums (cases), and functions
+- Structure view with named errors, structs (fields), interfaces (methods), enums (cases), and functions
 - Go to definition (`Cmd+B` / `Ctrl+B`)
 - Find usages (`Alt+F7`)
 - Go to symbol (`Cmd+Alt+O` / `Ctrl+Alt+Shift+N`)
@@ -31,7 +31,7 @@ IntelliJ IDEA language support plugin for the [Yar](https://yarlson.dev) program
 
 ### Code Intelligence
 
-- Code completion for keywords, builtin types/functions, stdlib packages, and local symbols
+- Code completion for keywords, builtin types/functions, `std/<package>` imports, and local symbols
 - Quick documentation for builtins, stdlib packages, and all declarations (`F1` / `Ctrl+Q`)
 
 ### External Integration
@@ -76,7 +76,9 @@ Yar is a compiled programming language with Go-like syntax, LLVM backend, explic
 ```
 package main
 
-import "strings"
+import "std/strings"
+
+error InvalidName
 
 pub struct User {
     name str
@@ -106,22 +108,29 @@ pub fn main() i32 {
 }
 ```
 
-Key language features: structs, interfaces, enums with payloads, generics, methods with receivers, pointers, slices, maps, channels, closures, `taskgroup` / `spawn`, `match` expressions, error propagation (`?`) and handling (`or |err| {}`).
+Key language features: package-owned named errors, public struct fields, structs, interfaces, enums with payloads, generics, methods with receivers, pointers, slices, maps, channels, closures, `taskgroup` / `spawn`, `match` statements, error propagation (`?`) and handling (`or |err| {}`).
 
 ## Development
 
 ### Build Commands
 
-| Command                                  | Description                                 |
-| ---------------------------------------- | ------------------------------------------- |
-| `./gradlew build`                        | Compile, test, and check                    |
-| `./gradlew buildPlugin`                  | Build distributable plugin zip              |
-| `./gradlew generateLexer generateParser` | Regenerate lexer/parser from grammar files  |
-| `./gradlew runIde`                       | Launch sandbox IDE with plugin              |
-| `./gradlew test`                         | Run tests                                   |
-| `./gradlew verifyPluginStructure`        | Verify plugin structure                     |
-| `./gradlew runPluginVerifier`            | Check binary compatibility with target IDEs |
-| `./gradlew clean`                        | Clean build artifacts and generated sources |
+| Command                                      | Description                                      |
+| -------------------------------------------- | ------------------------------------------------ |
+| `./gradlew build`                            | Compile, test, and check                         |
+| `./gradlew buildPlugin`                      | Build distributable plugin zip                   |
+| `./gradlew generateLexer generateParser`     | Regenerate lexer/parser from grammar files       |
+| `./gradlew runIde`                           | Launch sandbox IDE with plugin                   |
+| `./gradlew test`                             | Run tests                                        |
+| `./gradlew verifyPluginProjectConfiguration` | Validate IntelliJ plugin project configuration |
+| `./gradlew verifyPluginStructure`            | Verify plugin structure                          |
+| `./gradlew verifyPlugin`                     | Check binary compatibility with configured IDEs  |
+| `./gradlew validatePlugin`                   | Run tests and all plugin validation checks       |
+| `./scripts/verify-yar-compat.sh`             | Parse the pinned compiler syntax-surface fixture |
+| `./gradlew clean`                            | Clean build artifacts and generated sources      |
+
+`YAR_REVISION` pins the compiler language revision used by syntax compatibility
+tests. The compatibility script uses `../yar` by default; set `YAR_REPO` to a
+different Yar checkout when needed.
 
 ### Project Structure
 
@@ -156,8 +165,8 @@ src/main/
 
 ### Technology Stack
 
-- **Kotlin** + **JDK 25** (Java 21 bytecode target)
-- **IntelliJ Platform Gradle Plugin** 2.13.1
+- **Kotlin** 2.4.0 + **JDK 25** (Java 21 bytecode target)
+- **IntelliJ Platform Gradle Plugin** 2.16.0
 - **Grammar-Kit** 2023.3.0.3 (BNF parser generation)
 - **JFlex** (lexer generation)
 - **IntelliJ Platform SDK** 2024.3

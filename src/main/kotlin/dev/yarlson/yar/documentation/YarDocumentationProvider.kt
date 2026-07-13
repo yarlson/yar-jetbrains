@@ -14,6 +14,7 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
             is YarStructDecl -> generateStructDoc(element)
             is YarInterfaceDecl -> generateInterfaceDoc(element)
             is YarEnumDecl -> generateEnumDoc(element)
+            is YarErrorDecl -> generateErrorDoc(element)
             is YarParam -> generateParamDoc(element)
             is YarStructField -> generateFieldDoc(element)
             is YarShortDeclStmt -> generateLocalDoc(element)
@@ -28,8 +29,9 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
             is YarStructDecl -> "struct ${element.name ?: "?"}"
             is YarInterfaceDecl -> "interface ${element.name ?: "?"}"
             is YarEnumDecl -> "enum ${element.name ?: "?"}"
-            is YarParam -> "${element.name ?: "?"} ${element.typeExpr?.text ?: ""}"
-            is YarStructField -> "${element.name ?: "?"} ${element.typeExpr?.text ?: ""}"
+            is YarErrorDecl -> buildErrorSignature(element)
+            is YarParam -> "${element.name ?: "?"} ${element.typeExpr.text}"
+            is YarStructField -> buildFieldSignature(element)
             is YarShortDeclStmt -> "${element.name ?: "?"} := ..."
             is YarVarDeclStmt -> "var ${element.name ?: "?"} ${element.typeExpr?.text ?: ""}"
             else -> null
@@ -46,7 +48,8 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
         val name = decl.name ?: "?"
         val typeParams = decl.typeParamList?.text ?: ""
         val fields = decl.structFieldList.joinToString("\n") { f ->
-            "    ${f.name ?: "?"} ${f.typeExpr?.text ?: ""}"
+            val pub = if (f.pubModifier != null) "pub " else ""
+            "    $pub${f.name ?: "?"} ${f.typeExpr.text}"
         }
         val exported = if (decl.pubModifier != null) "<i>exported</i>" else "<i>package-private</i>"
         return "<pre>struct $name$typeParams {\n$fields\n}</pre><p>$exported</p>"
@@ -72,12 +75,17 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
         return "<pre>enum $name {\n$cases\n}</pre>"
     }
 
+    private fun generateErrorDoc(decl: YarErrorDecl): String {
+        val visibility = if (decl.pubModifier != null) "exported" else "package-private"
+        return "<pre>${buildErrorSignature(decl)}</pre><p><i>$visibility named error</i></p>"
+    }
+
     private fun generateParamDoc(param: YarParam): String {
-        return "<pre>${param.name ?: "?"} ${param.typeExpr?.text ?: ""}</pre><p><i>parameter</i></p>"
+        return "<pre>${param.name ?: "?"} ${param.typeExpr.text}</pre><p><i>parameter</i></p>"
     }
 
     private fun generateFieldDoc(field: YarStructField): String {
-        return "<pre>${field.name ?: "?"} ${field.typeExpr?.text ?: ""}</pre><p><i>field</i></p>"
+        return "<pre>${buildFieldSignature(field)}</pre><p><i>field</i></p>"
     }
 
     private fun generateLocalDoc(decl: YarShortDeclStmt): String {
@@ -106,6 +114,16 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
         return "${pub}fn $receiver$name$typeParams($params) $err$ret"
     }
 
+    private fun buildErrorSignature(decl: YarErrorDecl): String {
+        val pub = if (decl.pubModifier != null) "pub " else ""
+        return "${pub}error ${decl.name ?: "?"}"
+    }
+
+    private fun buildFieldSignature(field: YarStructField): String {
+        val pub = if (field.pubModifier != null) "pub " else ""
+        return "$pub${field.name ?: "?"} ${field.typeExpr.text}"
+    }
+
     companion object {
         private val BUILTIN_DOCS = mapOf(
             "print" to "<pre>fn print(msg str) void</pre><p>Prints a string to stdout.</p>",
@@ -124,17 +142,18 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
             "chan_recv" to "<pre>fn chan_recv(ch chan[T]) !T</pre><p>Receives a value from a channel, returning <code>error.Closed</code> when the channel is closed and drained.</p>",
             "chan_close" to "<pre>fn chan_close(ch chan[T]) void</pre><p>Closes a channel.</p>",
             // Stdlib packages
-            "strings" to "<pre>package strings</pre><p>String manipulation functions: contains, has_prefix, has_suffix, index, count, repeat, replace, trim_left, trim_right, join, from_byte, parse_i64.</p>",
-            "utf8" to "<pre>package utf8</pre><p>UTF-8 decoding and rune classification: decode, width, is_letter, is_digit, is_space.</p>",
-            "conv" to "<pre>package conv</pre><p>Type conversions: itoa, itoa64, to_i64, to_i32, byte_to_str.</p>",
-            "sort" to "<pre>package sort</pre><p>In-place sorting: strings, i32s, i64s.</p>",
-            "path" to "<pre>package path</pre><p>Path manipulation: clean, join, dir, base, ext.</p>",
-            "fs" to "<pre>package fs</pre><p>Filesystem operations: read_file, write_file, read_dir, stat, mkdir_all, remove_all, temp_dir.</p>",
-            "process" to "<pre>package process</pre><p>Process execution: args, run, run_inherit.</p>",
-            "env" to "<pre>package env</pre><p>Environment variable access: lookup.</p>",
-            "stdio" to "<pre>package stdio</pre><p>Stderr output: eprint.</p>",
-            "net" to "<pre>package net</pre><p>TCP networking: listen, accept, connect, read, write, close, and address helpers.</p>",
-            "testing" to "<pre>package testing</pre><p>Test framework: T, equal, not_equal, is_true, is_false, fail.</p>",
+            "strings" to "<pre>package std/strings</pre><p>String manipulation functions: contains, has_prefix, has_suffix, index, count, repeat, replace, trim_left, trim_right, join, from_byte, parse_i64.</p>",
+            "utf8" to "<pre>package std/utf8</pre><p>UTF-8 decoding and rune classification: decode, width, is_letter, is_digit, is_space.</p>",
+            "conv" to "<pre>package std/conv</pre><p>Type conversions: itoa, itoa64, to_i64, to_i32, byte_to_str.</p>",
+            "sort" to "<pre>package std/sort</pre><p>In-place sorting: strings, i32s, i64s.</p>",
+            "path" to "<pre>package std/path</pre><p>Path manipulation: clean, join, dir, base, ext.</p>",
+            "fs" to "<pre>package std/fs</pre><p>Filesystem operations: read_file, write_file, read_dir, stat, mkdir_all, remove_all, temp_dir.</p>",
+            "io" to "<pre>package std/io</pre><p>Stream interfaces and helpers: Reader, Writer, Closer, copy, read_all, close_quiet.</p>",
+            "process" to "<pre>package std/process</pre><p>Process execution: args, limits, cancellation, cancel, run, run_inherit.</p>",
+            "env" to "<pre>package std/env</pre><p>Environment variable access: lookup.</p>",
+            "stdio" to "<pre>package std/stdio</pre><p>Stderr output: eprint.</p>",
+            "net" to "<pre>package std/net</pre><p>TCP networking: resolve, listen_stream, connect_stream, connection I/O, deadlines, and address helpers.</p>",
+            "testing" to "<pre>package std/testing</pre><p>Test framework: T, equal, not_equal, is_true, is_false, fail.</p>",
             // Builtin types
             "bool" to "<pre>type bool</pre><p>Boolean type. Values: <code>true</code>, <code>false</code>.</p>",
             "i32" to "<pre>type i32</pre><p>32-bit signed integer.</p>",

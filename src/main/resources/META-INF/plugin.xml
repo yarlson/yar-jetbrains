@@ -109,6 +109,7 @@
 
         <!-- Live Templates -->
         <defaultLiveTemplates file="/liveTemplates/Yar"/>
-        <liveTemplateContext implementation="dev.yarlson.yar.editor.YarLiveTemplateContext"/>
+        <liveTemplateContext contextId="YAR"
+                             implementation="dev.yarlson.yar.editor.YarLiveTemplateContext"/>
     </extensions>
 </idea-plugin>

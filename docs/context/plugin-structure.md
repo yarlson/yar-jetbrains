@@ -41,14 +41,21 @@ All hand-written Kotlin source lives under `dev.yarlson.yar` in `src/main/kotlin
 ## Tests
 
 - `src/test/kotlin/dev/yarlson/yar/parser/YarParserTest.kt` -- parser tests that compare parsed PSI trees against expected `.txt` fixtures
+- `src/test/kotlin/dev/yarlson/yar/parser/YarCompatibilityTest.kt` -- recursive PSI-error check over the pinned compiler syntax-surface fixture
+- `src/test/kotlin/dev/yarlson/yar/highlighting/YarHighlightingTest.kt` -- token and semantic highlighting parity tests for Yar Tree-sitter capture categories
+- `src/test/kotlin/dev/yarlson/yar/features/YarNamedErrorFeaturesTest.kt` -- completion, documentation, find-usages, and structure-view coverage for named errors
 - `src/test/kotlin/dev/yarlson/yar/references/YarReferenceTest.kt` -- reference resolution tests
-- `src/test/resources/testData/parser/` -- paired `.yar` / `.txt` test fixtures for parser validation (Closures, Concurrency, Divide, Enums, Generics, Interfaces, Maps, Methods, Pointers, StructsAndLoops)
+- `src/test/resources/testData/parser/` -- paired `.yar` / `.txt` parser fixtures, including a compact current-language surface for named errors, public fields, enum payload fields, and implicit-zero declarations
 
 ## Build
 
 - `build.gradle.kts` -- Gradle build script using IntelliJ Platform Gradle Plugin
+- `YAR_REVISION` and `scripts/verify-yar-compat.sh` -- pinned compiler compatibility contract and local/CI verification entrypoint
+- `.github/workflows/ci.yml` -- JDK 25 language compatibility and plugin validation workflow
 - `gradle.properties` -- plugin metadata, platform version, and build settings
 - `settings.gradle.kts` -- project name (`yar-plugin`)
 - Requires JDK 25 toolchain (`jvmToolchain(25)`), JVM target 21
 - Lexer and parser generation tasks run before Kotlin/Java compilation
+- `validatePlugin` runs `test`, `verifyPluginProjectConfiguration`, `verifyPluginStructure`, and `verifyPlugin`
+- `verifyPlugin` is the IntelliJ Platform Gradle Plugin 2.x verifier task; `runPluginVerifier` was the old Gradle IntelliJ Plugin 1.x task name
 - `gradle clean` deletes `src/main/gen/`

@@ -19,6 +19,7 @@ class YarStructureViewModel(psiFile: PsiFile, editor: Editor?) :
         YarStructDecl::class.java,
         YarInterfaceDecl::class.java,
         YarEnumDecl::class.java,
+        YarErrorDecl::class.java,
         YarStructField::class.java,
         YarInterfaceMethod::class.java,
         YarEnumCase::class.java,

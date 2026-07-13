@@ -124,6 +124,66 @@ class YarReferenceTest : BasePlatformTestCase() {
         assertNull("Declaration name should not produce a reference", ref)
     }
 
+    fun testLocalNamedErrorResolvesToDeclaration() {
+        myFixture.configureByText(
+            "test.yar",
+            """
+            package main
+            error InvalidInput
+            fn fail() error {
+                return error.Invalid<caret>Input
+            }
+            """.trimIndent()
+        )
+
+        val resolved = myFixture.getReferenceAtCaretPosition()?.resolve()
+        assertInstanceOf(resolved, YarErrorDecl::class.java)
+        assertEquals("InvalidInput", (resolved as YarErrorDecl).name)
+    }
+
+    fun testImportedNamedErrorResolvesToDeclaration() {
+        myFixture.addFileToProject(
+            "support/errors.yar",
+            """
+            package support
+            pub error Unavailable
+            """.trimIndent()
+        )
+        myFixture.configureByText(
+            "main.yar",
+            """
+            package main
+            import "support"
+            fn fail() error {
+                return support.Unavail<caret>able
+            }
+            """.trimIndent()
+        )
+
+        val resolved = myFixture.getReferenceAtCaretPosition()?.resolve()
+        assertInstanceOf(resolved, YarErrorDecl::class.java)
+        assertEquals("Unavailable", (resolved as YarErrorDecl).name)
+    }
+
+    fun testPrivateImportedNamedErrorDoesNotResolve() {
+        myFixture.addFileToProject(
+            "support/errors.yar",
+            "package support\nerror InternalFailure",
+        )
+        myFixture.configureByText(
+            "main.yar",
+            """
+            package main
+            import "support"
+            fn fail() error {
+                return support.Internal<caret>Failure
+            }
+            """.trimIndent(),
+        )
+
+        assertNull(myFixture.getReferenceAtCaretPosition()?.resolve())
+    }
+
     fun testFieldInitNameHasNoReference() {
         myFixture.configureByText(
             "test.yar",

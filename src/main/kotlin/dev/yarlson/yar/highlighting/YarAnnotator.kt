@@ -7,26 +7,40 @@ import com.intellij.openapi.editor.DefaultLanguageHighlighterColors
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.openapi.editor.colors.TextAttributesKey.createTextAttributesKey
 import com.intellij.psi.PsiElement
-import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.psi.tree.IElementType
 import dev.yarlson.yar.psi.*
 
 class YarAnnotator : Annotator {
 
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         when (element) {
+            is YarPackageDecl -> highlightDeclName(element.identifier, NAMESPACE, holder)
+            is YarImportDecl -> highlightDeclName(element.stringLiteral, PATH_STRING, holder)
             is YarStructDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
             is YarInterfaceDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
             is YarEnumDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
+            is YarErrorDecl -> highlightDeclName(element.identifier, CONSTANT, holder)
             is YarFunctionDecl -> highlightFunctionDecl(element, holder)
-            is YarEnumCase -> highlightDeclName(element.identifier, ENUM_CASE, holder)
+            is YarEnumCase -> highlightDeclName(element.identifier, TYPE_NAME, holder)
             is YarParam -> highlightDeclName(element.identifier, PARAMETER, holder)
+            is YarTypeParam -> highlightDeclName(element.identifier, TYPE_PARAMETER, holder)
             is YarStructField -> highlightDeclName(element.identifier, FIELD, holder)
-            is YarInterfaceMethod -> highlightDeclName(element.identifier, FUNCTION_NAME, holder)
+            is YarInterfaceMethod -> highlightDeclName(element.identifier, FUNCTION_METHOD, holder)
             is YarReceiver -> highlightDeclName(element.identifier, PARAMETER, holder)
             is YarErrorLiteralExpr -> highlightErrorLiteral(element, holder)
-            is YarPubModifier -> highlight(element, PUB_MODIFIER, holder)
+            is YarErrorType -> highlightChildToken(element, YarTypes.ERROR_KW, BUILTIN_TYPE, holder)
+            is YarPubModifier -> highlight(element, KEYWORD_MODIFIER, holder)
             is YarNamedType -> highlightNamedType(element, holder)
-            is YarDotAccess -> highlightDeclName(element.identifier, FIELD, holder)
+            is YarStructLiteralExpr -> highlightStructLiteralType(element, holder)
+            is YarFieldInit -> highlightDeclName(element.identifier, FIELD, holder)
+            is YarMapEntry -> highlightMapKey(element, holder)
+            is YarMatchArm -> highlightMatchArm(element, holder)
+            is YarHandleSuffix -> highlightDeclName(element.identifier, VARIABLE, holder)
+            is YarReturnStmt -> highlightChildToken(element, YarTypes.RETURN_KW, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarBreakStmt -> highlight(element, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarContinueStmt -> highlight(element, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarSpawnStmt -> highlight(element, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarDotAccess -> highlightDotAccess(element, holder)
             is YarPostfixExpr -> highlightCallTargets(element, holder)
         }
     }
@@ -36,41 +50,88 @@ class YarAnnotator : Annotator {
     }
 
     private fun highlightErrorLiteral(element: YarErrorLiteralExpr, holder: AnnotationHolder) {
-        highlight(element, ERROR_LITERAL, holder)
+        highlightChildToken(element, YarTypes.ERROR_KW, BUILTIN_TYPE, holder)
+        highlightDeclName(element.identifier, CONSTANT, holder)
+    }
+
+    private fun highlightDotAccess(element: YarDotAccess, holder: AnnotationHolder) {
+        val key = if (element.reference?.resolve() is YarErrorDecl) CONSTANT else FIELD
+        highlightDeclName(element.identifier, key, holder)
     }
 
     private fun highlightNamedType(element: YarNamedType, holder: AnnotationHolder) {
-        val qualifiedName = element.qualifiedName
-        // Find all IDENTIFIER tokens under the qualified name
+        highlightQualifiedTypeIdentifiers(element.qualifiedName, holder)
+    }
+
+    private fun highlightStructLiteralType(element: YarStructLiteralExpr, holder: AnnotationHolder) {
+        highlight(element.qualifiedName, TYPE_NAME, holder)
+        highlightQualifiedTypeIdentifiers(element.qualifiedName, holder)
+    }
+
+    private fun highlightQualifiedTypeIdentifiers(qualifiedName: YarQualifiedName?, holder: AnnotationHolder) {
+        if (qualifiedName == null) return
         val identifiers = qualifiedName.node.getChildren(null)
             .filter { it.elementType == YarTypes.IDENTIFIER }
-        // Highlight the last identifier as type name (e.g., in "pkg.Type", highlight "Type")
-        val typeName = identifiers.lastOrNull() ?: return
-        highlight(typeName.psi, TYPE_NAME, holder)
+        for (identifier in identifiers) {
+            val ident = identifier.psi
+            val key = if (ident.text in BUILTIN_TYPES) BUILTIN_TYPE else TYPE_NAME
+            highlight(ident, key, holder)
+        }
+    }
+
+    private fun highlightMapKey(element: YarMapEntry, holder: AnnotationHolder) {
+        val keyExpression = element.expressionList.firstOrNull() ?: return
+        highlight(keyExpression, FIELD, holder)
+    }
+
+    private fun highlightMatchArm(element: YarMatchArm, holder: AnnotationHolder) {
+        element.qualifiedName?.let { qualifiedName ->
+            highlight(qualifiedName, TYPE_NAME, holder)
+            highlightQualifiedTypeIdentifiers(qualifiedName, holder)
+        }
+        highlightDeclName(element.identifier, VARIABLE, holder)
     }
 
     private fun highlightCallTargets(postfix: YarPostfixExpr, holder: AnnotationHolder) {
         val children = postfix.children
         for (i in children.indices) {
             if (children[i] !is YarCallArgs) continue
-            if (i == 0) continue
-            val target = children[i - 1]
+            val target = callTargetBefore(children, i) ?: continue
             when (target) {
                 is YarDotAccess -> {
                     val ident = target.identifier ?: continue
-                    highlight(ident, FUNCTION_CALL, holder)
+                    highlight(ident, FUNCTION_METHOD_CALL, holder)
                 }
                 is YarPrimaryExpr -> {
                     val identExpr = target.identExpr ?: continue
-                    highlight(identExpr, FUNCTION_CALL, holder)
+                    val key = if (identExpr.text in BUILTIN_FUNCTIONS) FUNCTION_BUILTIN else FUNCTION_CALL
+                    highlight(identExpr, key, holder)
                 }
             }
         }
     }
 
+    private fun callTargetBefore(children: Array<PsiElement>, callIndex: Int): PsiElement? {
+        var index = callIndex - 1
+        while (index >= 0 && children[index] is YarTypeArgList) {
+            index--
+        }
+        return children.getOrNull(index)
+    }
+
     private fun highlightDeclName(ident: PsiElement?, key: TextAttributesKey, holder: AnnotationHolder) {
         if (ident == null) return
         highlight(ident, key, holder)
+    }
+
+    private fun highlightChildToken(
+        element: PsiElement,
+        tokenType: IElementType,
+        key: TextAttributesKey,
+        holder: AnnotationHolder,
+    ) {
+        val child = element.node.findChildByType(tokenType)?.psi ?: return
+        highlight(child, key, holder)
     }
 
     private fun highlight(element: PsiElement, key: TextAttributesKey, holder: AnnotationHolder) {
@@ -81,13 +142,39 @@ class YarAnnotator : Annotator {
     }
 
     companion object {
+        val NAMESPACE = createTextAttributesKey("YAR_NAMESPACE", DefaultLanguageHighlighterColors.CLASS_NAME)
+        val PATH_STRING = createTextAttributesKey("YAR_PATH_STRING", DefaultLanguageHighlighterColors.STRING)
         val TYPE_NAME = createTextAttributesKey("YAR_TYPE_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+        val BUILTIN_TYPE = createTextAttributesKey("YAR_SEMANTIC_BUILTIN_TYPE", YarSyntaxHighlighter.BUILTIN_TYPE)
+        val TYPE_PARAMETER = createTextAttributesKey("YAR_TYPE_PARAMETER", DefaultLanguageHighlighterColors.CLASS_NAME)
         val FUNCTION_NAME = createTextAttributesKey("YAR_FUNCTION_NAME", DefaultLanguageHighlighterColors.FUNCTION_DECLARATION)
+        val FUNCTION_METHOD = createTextAttributesKey("YAR_FUNCTION_METHOD", DefaultLanguageHighlighterColors.FUNCTION_DECLARATION)
         val FUNCTION_CALL = createTextAttributesKey("YAR_FUNCTION_CALL", DefaultLanguageHighlighterColors.FUNCTION_CALL)
+        val FUNCTION_METHOD_CALL = createTextAttributesKey("YAR_FUNCTION_METHOD_CALL", DefaultLanguageHighlighterColors.FUNCTION_CALL)
+        val FUNCTION_BUILTIN = createTextAttributesKey("YAR_FUNCTION_BUILTIN", DefaultLanguageHighlighterColors.FUNCTION_CALL)
         val PARAMETER = createTextAttributesKey("YAR_PARAMETER", DefaultLanguageHighlighterColors.PARAMETER)
+        val VARIABLE = createTextAttributesKey("YAR_VARIABLE", DefaultLanguageHighlighterColors.LOCAL_VARIABLE)
         val FIELD = createTextAttributesKey("YAR_FIELD", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
-        val ENUM_CASE = createTextAttributesKey("YAR_ENUM_CASE", DefaultLanguageHighlighterColors.STATIC_FIELD)
-        val ERROR_LITERAL = createTextAttributesKey("YAR_ERROR_LITERAL", DefaultLanguageHighlighterColors.CONSTANT)
-        val PUB_MODIFIER = createTextAttributesKey("YAR_PUB_MODIFIER", DefaultLanguageHighlighterColors.KEYWORD)
+        val CONSTANT = createTextAttributesKey("YAR_CONSTANT", DefaultLanguageHighlighterColors.CONSTANT)
+        val KEYWORD_MODIFIER = createTextAttributesKey("YAR_SEMANTIC_KEYWORD_MODIFIER", YarSyntaxHighlighter.KEYWORD_MODIFIER)
+
+        private val BUILTIN_TYPES = setOf("bool", "i32", "i64", "str", "void", "noreturn", "error")
+        private val BUILTIN_FUNCTIONS = setOf(
+            "print",
+            "panic",
+            "len",
+            "append",
+            "has",
+            "delete",
+            "keys",
+            "to_str",
+            "sb_new",
+            "sb_write",
+            "sb_string",
+            "chan_new",
+            "chan_send",
+            "chan_recv",
+            "chan_close",
+        )
     }
 }

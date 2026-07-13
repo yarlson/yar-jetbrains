@@ -20,4 +20,5 @@ class YarParserTest : ParsingTestCase("parser", "yar", YarParserDefinition()) {
     fun testInterfaces() = doTest(true)
     fun testPointers() = doTest(true)
     fun testConcurrency() = doTest(true)
+    fun testCurrentLanguageSurface() = doTest(true)
 }

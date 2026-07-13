@@ -8,6 +8,7 @@
 - **External annotator** -- IntelliJ extension point that runs an external process (here `yar check`) and maps its output to editor annotations
 - **Run line marker** -- gutter icon that appears next to runnable `main` functions, providing one-click execution
 - **Errorable type** -- Yar type prefixed with `!`, representing a value that may be an error
+- **Named error** -- package-level `error Name` declaration; public named errors use `pub error Name` and are referenced from imports as `pkg.Name`
 - **Propagate operator** -- the `?` postfix operator in Yar that propagates errors to the caller
 - **Handle expression** -- `or |err| { ... }` suffix for handling errorable values
 - **Short declaration** -- `:=` syntax in Yar for declaring and initializing a variable

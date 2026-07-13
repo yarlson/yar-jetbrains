@@ -6,15 +6,15 @@ A JetBrains IntelliJ Platform plugin that provides language support for the Yar 
 
 ## Architecture
 
-Single-module Gradle plugin using the IntelliJ Platform Gradle Plugin (v2.13.1). The parser and lexer are generated from Grammar-Kit (BNF) and JFlex grammars at build time into `src/main/gen/`. Hand-written Kotlin code in `src/main/kotlin/` implements all IDE integration features on top of the generated PSI tree.
+Single-module Gradle plugin using the IntelliJ Platform Gradle Plugin (v2.16.0). The parser and lexer are generated from Grammar-Kit (BNF) and JFlex grammars at build time into `src/main/gen/`. Hand-written Kotlin code in `src/main/kotlin/` implements all IDE integration features on top of the generated PSI tree.
 
 Key architectural layers:
 
 - **Grammar and PSI** -- BNF grammar (`Yar.bnf`) and JFlex lexer (`Yar.flex`) define the language syntax. Generated Java code provides the PSI element hierarchy under `dev.yarlson.yar.psi`.
 - **Lexer/Parser** -- `YarLexerAdapter` wraps the generated JFlex lexer. `YarParserDefinition` wires the generated parser into the platform.
-- **Highlighting** -- Token-level syntax highlighting via `YarSyntaxHighlighter`. Semantic highlighting via `YarAnnotator` (types, functions, parameters, fields, enum cases, pub modifier, call targets). `YarColorSettingsPage` exposes configurable color settings, including the newer structured concurrency keywords and channel syntax.
+- **Highlighting** -- Token-level syntax highlighting via `YarSyntaxHighlighter`. Semantic highlighting via `YarAnnotator` mirrors the Yar Tree-sitter highlight captures: namespaces, import paths, type names, type parameters, built-in types/functions, function and method declarations/calls, parameters, fields/properties, enum cases, constants, payload variables, modifier keywords, coroutine keywords, and literals. `YarColorSettingsPage` exposes these configurable color settings.
 - **Editor features** -- Brace matching, line/block commenting, code folding, quote auto-closing, spellchecking in comments/strings, TODO indexing, and live templates.
-- **Navigation** -- Go to symbol (`YarGoToSymbolContributor`), find usages (`YarFindUsagesProvider`), PSI-based reference resolution (`YarReference`) with local, file, and cross-package scope.
+- **Navigation** -- Go to symbol (`YarGoToSymbolContributor`), find usages (`YarFindUsagesProvider`), PSI-based reference resolution (`YarReference`) with local, file, and cross-package scope, including local and imported named errors.
 - **Code intelligence** -- Keyword, builtin, stdlib package, and local symbol completion. Documentation provider for hover info. Rename refactoring via `YarNamedElement` / `PsiNameIdentifierOwner`.
 - **Formatting** -- `YarFormattingModelBuilder` with spacing rules for operators, keywords, braces, and delimiters. `YarBlock` handles indentation within braces.
 - **Structure view** -- Tree-based structure view showing top-level and nested declarations.
@@ -38,7 +38,7 @@ Key architectural layers:
 
 ## Capabilities
 
-- Syntax and semantic highlighting with configurable colors
+- Tree-sitter-aligned syntax and semantic highlighting with configurable colors
 - Error recovery in parser
 - Brace matching, code folding, line/block commenting
 - Auto-closing quotes
@@ -48,6 +48,11 @@ Key architectural layers:
 - Structure view
 - Go to definition, find usages, go to symbol
 - Cross-package go-to-definition for qualified names, struct literals, and dot-accessed symbols
+- Named-error parsing, highlighting, completion, documentation, structure view, navigation, usages, and rename support
+- Public struct-field parsing while preserving the language rule that enum payload fields cannot use `pub`
+- Current `std/<package>` import completion without removed standard-library packages
+- Unicode identifiers and standalone block statements aligned with the compiler lexer/parser
+- CI-enforced compatibility with the exact compiler revision declared in `YAR_REVISION`
 - Rename refactoring (symbol rename across file)
 - Keyword, builtin type/function, and local symbol completion
 - Stdlib package name completion for imports
@@ -60,9 +65,9 @@ Key architectural layers:
 
 ## Tech Stack
 
-- Kotlin 2.1.10 (JVM target 21, JDK 25 toolchain)
+- Kotlin 2.4.0 (JVM target 21, JDK 25 toolchain)
 - IntelliJ Platform SDK (Community 2024.3.1.1, sinceBuild 243)
-- IntelliJ Platform Gradle Plugin 2.13.1
+- IntelliJ Platform Gradle Plugin 2.16.0
 - Grammar-Kit 2023.3.0.3 (BNF parser generator)
 - JFlex (lexer generator, via Grammar-Kit)
 - JUnit 4 (test framework) + IntelliJ Platform test framework
