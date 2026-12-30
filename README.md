@@ -1,26 +1,27 @@
 # Yar for JetBrains IDEs
 
-This plugin adds the [Yar](https://github.com/yarlson/yar) language to IntelliJ
-IDEA 2024.3 and later.
+This plugin adds support for the [Yar](https://github.com/yarlson/yar) language to
+IntelliJ IDEA 2024.3 and later.
 
 ## What you get
 
-- **Reading:** highlighting that knows types, functions, parameters, and enum
-  cases. Code folding, matching braces, and a structure view.
-- **Writing:** completion for names, `std/` packages, and builtin functions.
-  Formatting, templates, and spelling checks in comments.
-- **Moving around:** go to definition, find usages, go to symbol, rename, and
-  quick documentation.
-- **Errors:** the messages of `yar check`, in the editor.
-- **Running:** a run button next to `fn main()`, and run configurations for
-  `yar run` and `yar build`.
+- Highlighting that tells types, functions, parameters, and enum cases apart, along
+  with code folding, brace matching, and a structure view
+- Completion for names, `std/` packages, and builtin functions, plus formatting,
+  live templates, and spell checking in comments
+- Go to definition, find usages, go to symbol, rename, and quick documentation
+- Errors from `yar check`, shown right in the editor
+- A run button next to `fn main()`, and run configurations for `yar run` and
+  `yar build`
 
-You can change the colors in **Settings > Editor > Color Scheme > Yar**.
+If you'd like different colors, you can change them in **Settings > Editor > Color
+Scheme > Yar**.
 
 ## Install
 
-The plugin is not in the JetBrains Marketplace yet, so you build it. You need
-JDK 25. Another version does not work. On macOS with Homebrew:
+The plugin isn't in the JetBrains Marketplace yet, so for now you have to build it
+yourself. The build needs JDK 25 exactly; newer and older versions fail. On macOS with
+Homebrew:
 
 ```bash
 brew install openjdk@25
@@ -31,29 +32,30 @@ cd yar-jetbrains
 ./gradlew buildPlugin
 ```
 
-The first build downloads IntelliJ IDEA, so it takes a while. Then, in the IDE:
+The first build takes a while because it downloads IntelliJ IDEA. Once it's done, go to
+your IDE:
 
 1. Open **Settings > Plugins**.
-2. Click the gear icon, and choose **Install Plugin from Disk**.
-3. Select the zip file in `build/distributions`.
+2. Click the gear icon and choose **Install Plugin from Disk**.
+3. Pick the zip file in `build/distributions`.
 
 ### Connect it to Yar
 
-For errors and run buttons, the plugin needs the `yar` program.
-[Install Yar](https://github.com/yarlson/yar/blob/main/docs/cli.md#install) first.
-The plugin looks for it in this order:
+Highlighting, completion, and navigation work on their own, but errors and run buttons
+need the `yar` program, so
+[install Yar](https://github.com/yarlson/yar/blob/main/docs/cli.md#install) if you
+haven't already. The plugin looks for it in these places, in order:
 
-1. the file that the environment variable `YAR_PATH` names
+1. the path in the `YAR_PATH` environment variable
 2. your `PATH`
 3. `~/.yar`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`, and `~/.local/bin`
 
-If the errors do not appear, set `YAR_PATH` to the full path of `yar`, and start
-the IDE again. On Windows, always set `YAR_PATH`. Highlighting, completion, and
-navigation work without `yar`.
+If errors don't show up, set `YAR_PATH` to the full path of `yar` and restart the IDE.
+On Windows you always need to set it.
 
-## Templates
+## Live templates
 
-Type a word and press Tab:
+Type one of these and press Tab:
 
 | Word | Result |
 | --- | --- |
@@ -66,26 +68,24 @@ Type a word and press Tab:
 | `err` | an `or \|err\|` block |
 | `imp` | an import |
 
-## Develop
+## Development
 
 | Command | What it does |
 | --- | --- |
-| `./gradlew runIde` | Start a separate IDE with the plugin. |
+| `./gradlew runIde` | Start a separate IDE with the plugin installed. |
 | `./gradlew test` | Run the tests. |
-| `./gradlew buildPlugin` | Make the zip file. |
-| `./scripts/verify-yar-compat.sh` | Parse the syntax example of the compiler. |
-| `./gradlew validatePlugin` | Run every check, as CI does. It downloads several IDEs, which take many gigabytes. |
+| `./gradlew buildPlugin` | Build the zip file. |
+| `./scripts/verify-yar-compat.sh` | Check that the plugin can parse the compiler's syntax examples. |
+| `./gradlew validatePlugin` | Run everything CI runs. This downloads several IDEs, which adds up to many gigabytes. |
 
-The grammar is in `src/main/grammars`: `Yar.flex` for tokens and `Yar.bnf` for
-syntax. The build generates the lexer and the parser from these files, so do not
-edit `src/main/gen`. The Kotlin code is in `src/main/kotlin`.
+The grammar lives in `src/main/grammars`, with tokens in `Yar.flex` and syntax in
+`Yar.bnf`. The build generates the lexer and parser from those two files, so don't edit
+anything in `src/main/gen` by hand. The rest of the plugin is Kotlin, in
+`src/main/kotlin`, and the [project summary](docs/context/summary.md) explains how it
+fits together.
 
-`YAR_REVISION` names the compiler commit that the grammar follows. The
-compatibility script reads that commit from `../yar`, or from the directory in
-`YAR_REPO`.
-
-For the design of the plugin, read the
-[project summary](docs/context/summary.md).
+`YAR_REVISION` records which compiler commit the grammar matches. The compatibility
+script looks for that commit in `../yar`, or in `YAR_REPO` if you set it.
 
 ## Related
 
