@@ -16,6 +16,11 @@ class YarAnnotator : Annotator {
         when (element) {
             is YarPackageDecl -> highlightDeclName(element.identifier, NAMESPACE, holder)
             is YarImportDecl -> highlightDeclName(element.stringLiteral, PATH_STRING, holder)
+            is YarAttribute -> highlightDeclName(element.identifier, ATTRIBUTE, holder)
+            is YarMoveModifier -> highlight(element, KEYWORD_MODIFIER, holder)
+            is YarNeedsClause, is YarTestDecl, is YarProvideStmt, is YarAssertStmt ->
+                highlight(element.firstChild, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarRaceExpr -> highlight(element.firstChild, YarSyntaxHighlighter.KEYWORD_COROUTINE, holder)
             is YarStructDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
             is YarInterfaceDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
             is YarEnumDecl -> highlightDeclName(element.identifier, TYPE_NAME, holder)
@@ -156,6 +161,7 @@ class YarAnnotator : Annotator {
         val VARIABLE = createTextAttributesKey("YAR_VARIABLE", DefaultLanguageHighlighterColors.LOCAL_VARIABLE)
         val FIELD = createTextAttributesKey("YAR_FIELD", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
         val CONSTANT = createTextAttributesKey("YAR_CONSTANT", DefaultLanguageHighlighterColors.CONSTANT)
+        val ATTRIBUTE = createTextAttributesKey("YAR_ATTRIBUTE", DefaultLanguageHighlighterColors.METADATA)
         val KEYWORD_MODIFIER = createTextAttributesKey("YAR_SEMANTIC_KEYWORD_MODIFIER", YarSyntaxHighlighter.KEYWORD_MODIFIER)
 
         private val BUILTIN_TYPES = setOf("bool", "i32", "i64", "str", "void", "noreturn", "error")
@@ -171,6 +177,9 @@ class YarAnnotator : Annotator {
             "sb_new",
             "sb_write",
             "sb_string",
+            "sb_finish",
+            "sb_discard",
+            "clone",
             "chan_new",
             "chan_send",
             "chan_recv",

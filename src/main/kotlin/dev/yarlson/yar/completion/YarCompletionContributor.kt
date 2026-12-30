@@ -40,6 +40,7 @@ class YarCompletionContributor : CompletionContributor() {
                 "package", "import", "fn", "pub", "var", "struct", "interface", "enum",
                 "if", "else", "for", "break", "continue", "return", "match", "case",
                 "taskgroup", "spawn", "true", "false", "nil", "error", "map", "chan", "or",
+                "move", "needs", "provide", "race", "test", "assert",
             )
         }
     }
@@ -107,6 +108,9 @@ class YarCompletionContributor : CompletionContributor() {
                 "sb_new" to "() i64",
                 "sb_write" to "(i64, str) void",
                 "sb_string" to "(i64) str",
+                "sb_finish" to "(i64) str",
+                "sb_discard" to "(i64) void",
+                "clone" to "(T) T",
                 "chan_new" to "[T](i32) chan[T]",
                 "chan_send" to "(chan[T], T) !void",
                 "chan_recv" to "(chan[T]) !T",
@@ -124,7 +128,15 @@ class YarCompletionContributor : CompletionContributor() {
                 "std/process" to "process execution",
                 "std/env" to "environment variables",
                 "std/stdio" to "stderr output",
-                "std/net" to "TCP networking",
+                "std/net" to "TCP and TLS networking",
+                "std/http" to "HTTP client and server",
+                "std/json" to "JSON values",
+                "std/url" to "URL parsing",
+                "std/time" to "clocks and durations",
+                "std/cli" to "command-line arguments",
+                "std/crypto" to "cryptography",
+                "std/sql" to "embedded SQL database",
+                "std/verify" to "model checking",
                 "std/testing" to "test framework",
             )
         }
@@ -211,6 +223,17 @@ class YarCompletionContributor : CompletionContributor() {
                                 result.addElement(
                                     LookupElementBuilder.create(name)
                                         .withTypeText(recv.typeExpr?.text ?: "receiver")
+                                        .withIcon(YarIcons.FILE)
+                                )
+                            }
+                        }
+                    }
+                    is YarTestDecl -> {
+                        scope.paramList?.paramList?.forEach { param ->
+                            param.name?.let { name ->
+                                result.addElement(
+                                    LookupElementBuilder.create(name)
+                                        .withTypeText(param.typeExpr.text)
                                         .withIcon(YarIcons.FILE)
                                 )
                             }

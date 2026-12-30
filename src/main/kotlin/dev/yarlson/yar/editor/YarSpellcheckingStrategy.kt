@@ -11,7 +11,7 @@ class YarSpellcheckingStrategy : SpellcheckingStrategy() {
         val type = element.node.elementType
         return when (type) {
             YarTypes.LINE_COMMENT -> TEXT_TOKENIZER
-            YarTypes.STRING_LITERAL -> TEXT_TOKENIZER
+            YarTypes.STRING_LITERAL, YarTypes.STRING_START, YarTypes.STRING_MIDDLE, YarTypes.STRING_END -> TEXT_TOKENIZER
             else -> EMPTY_TOKENIZER
         }
     }

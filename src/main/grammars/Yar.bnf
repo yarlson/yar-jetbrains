@@ -1,6 +1,8 @@
 {
   parserClass="dev.yarlson.yar.parser.YarParser"
 
+  parserUtilClass="dev.yarlson.yar.parser.YarParserUtil"
+
   extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
 
   psiClassPrefix="Yar"
@@ -54,6 +56,15 @@
     GT_EQ='>='
     AMP_AMP='&&'
     PIPE_PIPE='||'
+    AMP_EQ='&='
+    PIPE_EQ='|='
+    CARET_EQ='^='
+    SHL_EQ='<<='
+    SHR_EQ='>>='
+    USHR_EQ='>>>='
+    SHL='<<'
+    SHR='>>'
+    USHR='>>>'
 
     // Single-character operators and delimiters
     EQ='='
@@ -65,6 +76,8 @@
     DOT='.'
     AMP='&'
     PIPE='|'
+    CARET='^'
+    AT='@'
     PLUS='+'
     MINUS='-'
     STAR='*'
@@ -80,13 +93,17 @@
     RBRACKET=']'
 
     // Literals and identifiers
-    INTEGER_LITERAL='regexp:[0-9]+'
+    INTEGER_LITERAL='regexp:0x[0-9a-fA-F]+|[0-9]+'
     STRING_LITERAL='regexp:"([^"\\\r\n]|\\[ntr0\\"])*"'
     CHAR_LITERAL="regexp:'([^'\\\r\n]|\\[ntr0\\\\'])'"
     IDENTIFIER='regexp:[_\p{L}][_\p{L}0-9]*'
     LINE_COMMENT='regexp://[^\r\n]*'
   ]
 }
+
+// STRING_START, STRING_MIDDLE, STRING_END, and INTERPOLATION_END come from the
+// lexer states in Yar.flex. The words 'move', 'needs', 'provide', 'race',
+// 'test', and 'assert' are identifiers that the parser matches by text.
 
 // ============================================================
 // Top-level structure
@@ -103,16 +120,25 @@ private topLevelDecl ::= structDecl
                         | enumDecl
                         | errorDecl
                         | functionDecl
+                        | testDecl
                         {recoverWhile=topLevelRecover}
 
-private topLevelRecover ::= !('pub' | 'struct' | 'interface' | 'enum' | 'error' | 'fn' | <<eof>>)
+private topLevelRecover ::= !('pub' | 'struct' | 'interface' | 'enum' | 'error' | 'fn' | '@'
+                             | 'test' STRING_LITERAL | <<eof>>)
 
 // ============================================================
 // Declarations
 // ============================================================
 
-structDecl ::= pubModifier? 'struct' IDENTIFIER typeParamList? '{' structBody '}' {
-  pin=2
+attribute ::= '@' IDENTIFIER '(' attributeArg (',' attributeArg)* ')' {pin=1}
+
+attributeArg ::= 'error' '.' IDENTIFIER
+               | IDENTIFIER ('.' IDENTIFIER)?
+               | INTEGER_LITERAL
+               | STRING_LITERAL
+
+structDecl ::= attribute* pubModifier? 'struct' IDENTIFIER typeParamList? '{' structBody '}' {
+  pin=3
   mixin="dev.yarlson.yar.psi.YarNamedElementImpl"
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
@@ -130,16 +156,16 @@ errorDecl ::= pubModifier? 'error' IDENTIFIER {
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
 
-interfaceDecl ::= pubModifier? 'interface' IDENTIFIER '{' interfaceBody '}' {
-  pin=2
+interfaceDecl ::= attribute* pubModifier? 'interface' IDENTIFIER '{' interfaceBody '}' {
+  pin=3
   mixin="dev.yarlson.yar.psi.YarNamedElementImpl"
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
 
 private interfaceBody ::= interfaceMethod*
 
-interfaceMethod ::= IDENTIFIER '(' paramList? ')' errorableMarker? typeExpr {
-  pin=1
+interfaceMethod ::= attribute* IDENTIFIER '(' paramList? ')' errorableMarker? typeExpr {
+  pin=2
   mixin="dev.yarlson.yar.psi.YarNamedElementImpl"
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
@@ -166,13 +192,17 @@ enumCaseField ::= IDENTIFIER typeExpr {
 }
 
 functionDecl ::= pubModifier? 'fn' receiver? IDENTIFIER typeParamList?
-                 '(' paramList? ')' errorableMarker? typeExpr block {
+                 '(' paramList? ')' errorableMarker? typeExpr needsClause? block {
   pin=2
   mixin="dev.yarlson.yar.psi.YarNamedElementImpl"
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
 
-receiver ::= '(' IDENTIFIER typeExpr ')' {pin=1}
+needsClause ::= 'needs' '{' typeList? '}' {pin=2}
+
+testDecl ::= 'test' STRING_LITERAL ('(' paramList? ')')? block {pin=2}
+
+receiver ::= '(' moveModifier? IDENTIFIER typeExpr ')' {pin=1}
 
 pubModifier ::= 'pub'
 
@@ -184,12 +214,15 @@ typeParamList ::= '[' typeParam (',' typeParam)* ']' {pin=1}
 
 typeParam ::= IDENTIFIER
 
-paramList ::= param (',' param)*
+paramList ::= param (',' param)* ','?
 
-param ::= IDENTIFIER typeExpr {
+param ::= moveModifier? IDENTIFIER typeExpr {
   mixin="dev.yarlson.yar.psi.YarNamedElementImpl"
   implements="dev.yarlson.yar.psi.YarNamedElement"
 }
+
+// `move i32` declares a parameter with the name `move`.
+moveModifier ::= 'move' &(IDENTIFIER !(')' | ',' | '.'))
 
 // ============================================================
 // Types
@@ -221,13 +254,13 @@ chanType ::= 'chan' '[' typeExpr ']' {pin=1}
 
 functionType ::= 'fn' '(' typeList? ')' errorableMarker? typeExpr {pin=1}
 
-private typeList ::= typeExpr (',' typeExpr)*
+private typeList ::= typeExpr (',' typeExpr)* ','?
 
 namedType ::= qualifiedName typeArgList? {
   mixin="dev.yarlson.yar.psi.YarNamedTypeMixin"
 }
 
-typeArgList ::= '[' typeExpr (',' typeExpr)* ']'
+typeArgList ::= '[' typeExpr (',' typeExpr)* ','? ']'
 
 errorableMarker ::= '!'
 
@@ -247,6 +280,8 @@ statement ::= varDeclStmt
             | returnStmt
             | matchStmt
             | spawnStmt
+            | provideStmt
+            | assertStmt
             | assignOrExprStmt
             {recoverWhile=stmtRecover}
 
@@ -296,8 +331,19 @@ matchElseArm ::= 'else' block {pin=1}
 
 spawnStmt ::= 'spawn' expression {pin=1}
 
+provideStmt ::= 'provide' '{' providedServices? '}' block {pin=2}
+
+private providedServices ::= providedService (',' providedService)* ','?
+
+providedService ::= typeExpr '=' expression {pin=2}
+
+assertStmt ::= 'assert' expression
+
 // Assignment or expression statement — disambiguated after parsing the LHS
-assignOrExprStmt ::= expression (('=' | '+=' | '-=' | '*=' | '/=' | '%=') expression)?
+assignOrExprStmt ::= expression (assignOp expression)?
+
+private assignOp ::= '=' | '+=' | '-=' | '*=' | '/=' | '%='
+                   | '&=' | '|=' | '^=' | '<<=' | '>>=' | '>>>='
 
 // ============================================================
 // Expressions (precedence via nesting, lowest to highest)
@@ -323,11 +369,12 @@ private comparisonOp ::= '<' | '<=' | '>' | '>='
 
 additiveExpr ::= multiplicativeExpr (additiveOp multiplicativeExpr)*
 
-private additiveOp ::= '+' | '-'
+private additiveOp ::= '+' | '-' | '|' | '^'
 
 multiplicativeExpr ::= unaryExpr (multiplicativeOp unaryExpr)*
 
-private multiplicativeOp ::= '*' | '/' | '%'
+// On a new line, `*`, `(`, and `[` start a statement.
+private multiplicativeOp ::= <<sameLine>> '*' | '/' | '%' | '&' | '<<' | '>>' | '>>>'
 
 unaryExpr ::= unaryOp unaryExpr | postfixExpr
 
@@ -335,15 +382,13 @@ private unaryOp ::= '!' | '-' | '*' | '&'
 
 postfixExpr ::= primaryExpr postfixOp*
 
-private postfixOp ::= callArgs
-                     | typeArgList
+private postfixOp ::= <<sameLine>> (callArgs | typeArgList | indexOrSlice)
                      | dotAccess
-                     | indexOrSlice
                      | propagateOp
 
 callArgs ::= '(' argList? ')' {pin=1}
 
-private argList ::= expression (',' expression)*
+private argList ::= expression (',' expression)* ','?
 
 dotAccess ::= '.' IDENTIFIER {
   pin=1
@@ -361,6 +406,7 @@ propagateOp ::= '?'
 primaryExpr ::= groupExpr
               | functionLiteralExpr
               | taskgroupExpr
+              | raceExpr
               | sliceLiteralExpr
               | arrayLiteralExpr
               | mapLiteralExpr
@@ -378,6 +424,9 @@ groupExpr ::= '(' expression ')' {pin=1}
 functionLiteralExpr ::= 'fn' '(' paramList? ')' errorableMarker? typeExpr block {pin=1}
 
 taskgroupExpr ::= 'taskgroup' typeExpr block {pin=1}
+
+// `race` is a name unless a result type follows it on the same line.
+raceExpr ::= 'race' <<sameLine>> &(IDENTIFIER | '!' | 'map' | 'error' | '[' ']') typeExpr block {pin=3}
 
 arrayLiteralExpr ::= '[' INTEGER_LITERAL ']' typeExpr '{' expressionList? '}' {pin=1}
 
@@ -413,6 +462,8 @@ intLiteralExpr ::= INTEGER_LITERAL
 charLiteralExpr ::= CHAR_LITERAL
 
 stringLiteralExpr ::= STRING_LITERAL
+                    | STRING_START expression (INTERPOLATION_END STRING_MIDDLE expression)*
+                      INTERPOLATION_END STRING_END
 
 identExpr ::= IDENTIFIER {
   mixin="dev.yarlson.yar.psi.YarIdentExprMixin"

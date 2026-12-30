@@ -4,6 +4,7 @@
 
 - The BNF grammar (`src/main/grammars/Yar.bnf`) and JFlex lexer (`src/main/grammars/Yar.flex`) are the single source of truth for language syntax.
 - New Yar surface features such as `taskgroup`, `spawn`, and `chan[T]` should be added in the grammar and lexer first, then reflected in token sets, completion, docs, and parser fixtures.
+- `move`, `needs`, `provide`, `race`, `test`, and `assert` are identifiers in the lexer. The grammar matches them by text, and `YarAnnotator` highlights them as keywords.
 - Generated Java code goes to `src/main/gen/` and is excluded from version-controlled source sets (cleaned on `gradle clean`).
 - PSI element classes use Grammar-Kit's `mixin` and `implements` attributes to wire in `YarNamedElement` / `YarNamedElementImpl` for declarations that need naming/rename support.
 - `YAR_REVISION` pins the authoritative compiler revision; `scripts/verify-yar-compat.sh` archives that revision's recursive syntax-surface fixture and requires every file to parse without PSI errors.

@@ -17,18 +17,60 @@ import static dev.yarlson.yar.psi.YarTypes.*;
 %eof{  return;
 %eof}
 
+%{
+  /** One entry for each open interpolation: the count of its open braces. */
+  private final java.util.ArrayDeque<Integer> interpolations = new java.util.ArrayDeque<>();
+
+  private void openInterpolation() {
+    // The editor restarts the lexer only in the initial state.
+    if (yystate() == YYINITIAL) interpolations.clear();
+    interpolations.push(0);
+    yybegin(INTERPOLATION);
+  }
+
+  private void changeBraces(int change) {
+    interpolations.push(interpolations.pop() + change);
+  }
+
+  private void closeString() {
+    interpolations.pop();
+    yybegin(interpolations.isEmpty() ? YYINITIAL : INTERPOLATION);
+  }
+%}
+
+%state INTERPOLATION
+%xstate STRING_TAIL
+
 WHITE_SPACE=[\s]+
 LINE_COMMENT="//"[^\r\n]*
-INTEGER_LITERAL=[0-9]+
+INTEGER_LITERAL=0x[0-9a-fA-F]+|[0-9]+
 IDENTIFIER=[_\p{L}][_\p{L}0-9]*
-STRING_LITERAL=\"([^\"\\\r\n]|\\[ntr0\\\"])*\"
-UNTERMINATED_STRING=\"([^\"\\\r\n]|\\[ntr0\\\"])*
+ESCAPE=\\[ntr0\\\"$]
+TEXT=([^\"\\\r\n$]|{ESCAPE}|\$+([^\"\\\r\n$\{]|{ESCAPE}))*\$*
 CHAR_LITERAL='([^'\\\r\n]|\\[ntr0\\\\'])'
 UNTERMINATED_CHAR='([^'\\\r\n]|\\[ntr0\\\\'])?
 
 %%
 
-<YYINITIAL> {
+<INTERPOLATION> {
+  "{"                     { changeBraces(1); return LBRACE; }
+  "}"                     {
+    if (interpolations.peek() > 0) {
+      changeBraces(-1);
+      return RBRACE;
+    }
+    yybegin(STRING_TAIL);
+    return INTERPOLATION_END;
+  }
+}
+
+<STRING_TAIL> {
+  {TEXT} "${"             { yybegin(INTERPOLATION); return STRING_MIDDLE; }
+  {TEXT} \"               { closeString(); return STRING_END; }
+  [^]                     { yybegin(YYINITIAL); return BAD_CHARACTER; }
+}
+
+<YYINITIAL, INTERPOLATION> {
   {WHITE_SPACE}           { return WHITE_SPACE; }
   {LINE_COMMENT}          { return LINE_COMMENT; }
 
@@ -73,6 +115,15 @@ UNTERMINATED_CHAR='([^'\\\r\n]|\\[ntr0\\\\'])?
   ">="                    { return GT_EQ; }
   "&&"                    { return AMP_AMP; }
   "||"                    { return PIPE_PIPE; }
+  "&="                    { return AMP_EQ; }
+  "|="                    { return PIPE_EQ; }
+  "^="                    { return CARET_EQ; }
+  "<<="                   { return SHL_EQ; }
+  ">>="                   { return SHR_EQ; }
+  ">>>="                  { return USHR_EQ; }
+  "<<"                    { return SHL; }
+  ">>"                    { return SHR; }
+  ">>>"                   { return USHR; }
 
   // Single-character operators and delimiters
   "="                     { return EQ; }
@@ -84,6 +135,8 @@ UNTERMINATED_CHAR='([^'\\\r\n]|\\[ntr0\\\\'])?
   "."                     { return DOT; }
   "&"                     { return AMP; }
   "|"                     { return PIPE; }
+  "^"                     { return CARET; }
+  "@"                     { return AT; }
   "+"                     { return PLUS; }
   "-"                     { return MINUS; }
   "*"                     { return STAR; }
@@ -99,8 +152,9 @@ UNTERMINATED_CHAR='([^'\\\r\n]|\\[ntr0\\\\'])?
   "]"                     { return RBRACKET; }
 
   // Literals
-  {STRING_LITERAL}        { return STRING_LITERAL; }
-  {UNTERMINATED_STRING}   { return BAD_CHARACTER; }
+  \" {TEXT} \"            { return STRING_LITERAL; }
+  \" {TEXT} "${"          { openInterpolation(); return STRING_START; }
+  \" {TEXT}               { return BAD_CHARACTER; }
   {CHAR_LITERAL}          { return CHAR_LITERAL; }
   {UNTERMINATED_CHAR}     { return BAD_CHARACTER; }
   {INTEGER_LITERAL}       { return INTEGER_LITERAL; }

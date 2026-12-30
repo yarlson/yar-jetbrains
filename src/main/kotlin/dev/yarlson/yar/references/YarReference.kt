@@ -68,6 +68,12 @@ class YarReference(element: PsiElement, rangeInElement: TextRange) :
                         if (binding.psi.text == name) return binding.psi
                     }
                 }
+                is YarTestDecl -> {
+                    val params = scope.paramList?.paramList ?: emptyList()
+                    for (param in params) {
+                        if (param.name == name) return param
+                    }
+                }
                 is YarFunctionLiteralExpr -> {
                     val params = scope.paramList?.paramList ?: emptyList()
                     for (param in params) {

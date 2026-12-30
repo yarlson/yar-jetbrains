@@ -1,6 +1,10 @@
 package dev.yarlson.yar.parser
 
+import com.intellij.psi.PsiErrorElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.ParsingTestCase
+import dev.yarlson.yar.psi.*
 
 class YarParserTest : ParsingTestCase("parser", "yar", YarParserDefinition()) {
 
@@ -21,4 +25,40 @@ class YarParserTest : ParsingTestCase("parser", "yar", YarParserDefinition()) {
     fun testPointers() = doTest(true)
     fun testConcurrency() = doTest(true)
     fun testCurrentLanguageSurface() = doTest(true)
+
+    fun testStarParenAndBracketOnNewLineStartStatements() {
+        val file = parse("x := g()\n*p = a * b\ng() // note\n(*p).y = 1")
+
+        assertEquals(4, PsiTreeUtil.findChildrenOfType(file, YarStatement::class.java).size)
+    }
+
+    fun testInterpolationNestsStringsAndBraces() {
+        val file = parse("s := \"a \\\${b} \${f(\"x\${T{n: 1}.n}\")} \$c\"")
+
+        assertEquals(2, PsiTreeUtil.findChildrenOfType(file, YarStringLiteralExpr::class.java).size)
+    }
+
+    fun testRaceIsAnExpressionOnlyBeforeAResultType() {
+        val file = parse("race := race[0]\nx := race []i32 {\n    spawn g()\n}")
+
+        assertEquals(1, PsiTreeUtil.findChildrenOfType(file, YarRaceExpr::class.java).size)
+    }
+
+    fun testMoveIsAModifierOnlyBeforeANamedParameter() {
+        val file = createPsiFile("move", "package main\nfn f(move xs []i32, move i32) void {\n}")
+        ensureParsed(file)
+        assertNoErrors(file)
+
+        val names = PsiTreeUtil.findChildrenOfType(file, YarParam::class.java).map { it.name }
+        assertEquals(listOf("xs", "move"), names)
+    }
+
+    private fun parse(body: String) = createPsiFile("body", "package main\nfn f() void {\n$body\n}").also {
+        ensureParsed(it)
+        assertNoErrors(it)
+    }
+
+    private fun assertNoErrors(file: PsiFile) {
+        assertEmpty(PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java))
+    }
 }
