@@ -36,6 +36,7 @@ class YarColorSettingsPage : ColorSettingsPage {
             AttributesDescriptor("Built-in constant", YarSyntaxHighlighter.CONSTANT_BUILTIN),
             AttributesDescriptor("Number", YarSyntaxHighlighter.NUMBER),
             AttributesDescriptor("String", YarSyntaxHighlighter.STRING),
+            AttributesDescriptor("String escape", YarAnnotator.STRING_ESCAPE),
             AttributesDescriptor("Character", YarSyntaxHighlighter.CHARACTER),
             AttributesDescriptor("Line comment", YarSyntaxHighlighter.COMMENT),
             AttributesDescriptor("Operator", YarSyntaxHighlighter.OPERATOR),
@@ -76,6 +77,7 @@ class YarColorSettingsPage : ColorSettingsPage {
             "variable" to YarAnnotator.VARIABLE,
             "field" to YarAnnotator.FIELD,
             "constant" to YarAnnotator.CONSTANT,
+            "escape" to YarAnnotator.STRING_ESCAPE,
             "modifier" to YarAnnotator.KEYWORD_MODIFIER,
         )
 
@@ -101,7 +103,7 @@ interface <typeName>Greeter</typeName> {
 }
 
 fn (<param>u</param> <typeName>User</typeName>[<builtinType>str</builtinType>]) <funcName>greet</funcName>(<param>name</param> <builtinType>str</builtinType>) !<builtinType>str</builtinType> {
-    if strings.<methodCall>contains</methodCall>(<param>name</param>, " ") {
+    if <namespace>strings</namespace>.<methodCall>contains</methodCall>(<param>name</param>, " ") {
         return error.<constant>InvalidName</constant>
     }
     return <param>u</param>.<field>name</field> + ": hello, " + <param>name</param>
@@ -121,7 +123,7 @@ fn <funcName>classify</funcName>(<param>ch</param> <builtinType>i32</builtinType
     scores := map[<builtinType>str</builtinType>]<builtinType>i32</builtinType>{<field>"alice"</field>: 1}
     user := <typeName>User</typeName>[<builtinType>str</builtinType>]{<field>name</field>: "Alice", <field>age</field>: 30, <field>payload</field>: "x"}
     msg := user.<methodCall>greet</methodCall>("Bob") or |<variable>err</variable>| {
-        <builtinFunc>print</builtinFunc>("error\n")
+        <builtinFunc>print</builtinFunc>("error<escape>\n</escape>")
         return 1
     }
     <builtinFunc>print</builtinFunc>(msg)

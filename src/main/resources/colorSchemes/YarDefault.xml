@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+  <option name="YAR_TYPE_NAME">
+    <value>
+      <option name="FOREGROUND" value="336ECC"/>
+    </value>
+  </option>
+  <option name="YAR_TYPE_PARAMETER">
+    <value>
+      <option name="FOREGROUND" value="007E8A"/>
+    </value>
+  </option>
+  <option name="YAR_FUNCTION_CALL">
+    <value>
+      <option name="FOREGROUND" value="36666B"/>
+    </value>
+  </option>
+  <option name="YAR_FUNCTION_METHOD_CALL">
+    <value>
+      <option name="FOREGROUND" value="36666B"/>
+    </value>
+  </option>
+  <option name="YAR_NAMESPACE">
+    <value>
+      <option name="FOREGROUND" value="805900"/>
+    </value>
+  </option>
+</list>

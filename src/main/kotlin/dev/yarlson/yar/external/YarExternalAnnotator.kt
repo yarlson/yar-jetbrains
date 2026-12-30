@@ -126,6 +126,7 @@ class YarExternalAnnotator : ExternalAnnotator<YarExternalAnnotator.Info, List<Y
         fun findYarExecutable(): String? {
             val pathExecutable = findYarExecutableOnPath()
             val fallbackCandidates = listOf(
+                "${System.getProperty("user.home")}/.yar/yar",
                 "/opt/homebrew/bin/yar",
                 "/usr/local/bin/yar",
                 "${System.getProperty("user.home")}/go/bin/yar",

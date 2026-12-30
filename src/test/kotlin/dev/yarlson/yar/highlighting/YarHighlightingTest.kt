@@ -1,6 +1,7 @@
 package dev.yarlson.yar.highlighting
 
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
+import com.intellij.openapi.editor.colors.EditorColorsManager
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.yarlson.yar.psi.YarTypes
@@ -101,7 +102,7 @@ class YarHighlightingTest : BasePlatformTestCase() {
         assertHighlighted(infos, "start", YarAnnotator.FUNCTION_METHOD_CALL)
         assertHighlighted(infos, "\"answer\"", YarAnnotator.FIELD)
         assertHighlighted(infos, "item", YarAnnotator.FIELD)
-        assertHighlighted(infos, "Result.Ok", YarAnnotator.TYPE_NAME)
+        assertNotHighlighted(infos, "Result.Ok", YarAnnotator.TYPE_NAME)
         assertHighlighted(infos, "Result", YarAnnotator.TYPE_NAME)
         assertHighlighted(infos, "Ok", YarAnnotator.TYPE_NAME)
         assertHighlighted(infos, "Bad", YarAnnotator.CONSTANT)
@@ -110,7 +111,40 @@ class YarHighlightingTest : BasePlatformTestCase() {
         assertHighlighted(infos, "payloadErr", YarAnnotator.VARIABLE)
         assertHighlighted(infos, "return", YarSyntaxHighlighter.KEYWORD)
         assertNotHighlighted(infos, "return local_fn()", YarSyntaxHighlighter.KEYWORD)
-        assertHighlighted(infos, "spawn print(\"later\")", YarSyntaxHighlighter.KEYWORD)
+        assertHighlighted(infos, "spawn", YarSyntaxHighlighter.KEYWORD)
+        assertNotHighlighted(infos, "spawn print(\"later\")", YarSyntaxHighlighter.KEYWORD)
+        assertHighlighted(infos, "value", YarAnnotator.FIELD)
+        assertHighlighted(infos, "pkg", YarAnnotator.NAMESPACE)
+    }
+
+    fun testEscapesAndInterpolationStandOutInStrings() {
+        myFixture.configureByText("escapes.yar", "package main\nfn f(n i32) str {\n    return \"a\\n\${n}b\\t\"\n}\n")
+
+        val infos = myFixture.doHighlighting()
+
+        assertHighlighted(infos, "\\n", YarAnnotator.STRING_ESCAPE)
+        assertHighlighted(infos, "\${", YarAnnotator.STRING_ESCAPE)
+        assertHighlighted(infos, "\\t", YarAnnotator.STRING_ESCAPE)
+    }
+
+    fun testBundledSchemesGiveNamesAColor() {
+        val keys = listOf(
+            YarSyntaxHighlighter.BUILTIN_TYPE,
+            YarAnnotator.TYPE_NAME,
+            YarAnnotator.TYPE_PARAMETER,
+            YarAnnotator.FUNCTION_CALL,
+            YarAnnotator.FUNCTION_METHOD_CALL,
+            YarAnnotator.FUNCTION_BUILTIN,
+            YarAnnotator.NAMESPACE,
+        )
+        for (name in listOf("Default", "Darcula")) {
+            val scheme = EditorColorsManager.getInstance().getScheme(name)
+            for (key in keys) {
+                val color = scheme.getAttributes(key)?.foregroundColor
+                assertNotNull("${key.externalName} in $name", color)
+                assertFalse("${key.externalName} in $name", color == scheme.defaultForeground)
+            }
+        }
     }
 
     private fun assertTokenKey(

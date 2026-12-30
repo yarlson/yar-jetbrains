@@ -45,7 +45,7 @@ The plugin looks for it in this order:
 
 1. the file that the environment variable `YAR_PATH` names
 2. your `PATH`
-3. `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`, and `~/.local/bin`
+3. `~/.yar`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`, and `~/.local/bin`
 
 If the errors do not appear, set `YAR_PATH` to the full path of `yar`, and start
 the IDE again. On Windows, always set `YAR_PATH`. Highlighting, completion, and

@@ -47,6 +47,10 @@
         <lang.commenter language="Yar"
                         implementationClass="dev.yarlson.yar.editor.YarCommenter"/>
 
+        <!-- Default colors for the bundled light and dark schemes -->
+        <additionalTextAttributes scheme="Default" file="colorSchemes/YarDefault.xml"/>
+        <additionalTextAttributes scheme="Darcula" file="colorSchemes/YarDarcula.xml"/>
+
         <!-- Color Settings Page -->
         <colorSettingsPage implementation="dev.yarlson.yar.highlighting.YarColorSettingsPage"/>
 

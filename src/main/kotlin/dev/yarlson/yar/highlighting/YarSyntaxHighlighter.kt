@@ -50,7 +50,7 @@ class YarSyntaxHighlighter : SyntaxHighlighterBase() {
         val KEYWORD_FUNCTION = createTextAttributesKey("YAR_KEYWORD_FUNCTION", DefaultLanguageHighlighterColors.KEYWORD)
         val KEYWORD_COROUTINE = createTextAttributesKey("YAR_KEYWORD_COROUTINE", DefaultLanguageHighlighterColors.KEYWORD)
         val KEYWORD_MODIFIER = createTextAttributesKey("YAR_KEYWORD_MODIFIER", DefaultLanguageHighlighterColors.KEYWORD)
-        val BUILTIN_TYPE = createTextAttributesKey("YAR_BUILTIN_TYPE", DefaultLanguageHighlighterColors.CLASS_NAME)
+        val BUILTIN_TYPE = createTextAttributesKey("YAR_BUILTIN_TYPE", DefaultLanguageHighlighterColors.KEYWORD)
         val BOOLEAN = createTextAttributesKey("YAR_BOOLEAN", DefaultLanguageHighlighterColors.CONSTANT)
         val CONSTANT_BUILTIN = createTextAttributesKey("YAR_CONSTANT_BUILTIN", DefaultLanguageHighlighterColors.CONSTANT)
         val NUMBER = createTextAttributesKey("YAR_NUMBER", DefaultLanguageHighlighterColors.NUMBER)

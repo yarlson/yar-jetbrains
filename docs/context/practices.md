@@ -22,10 +22,11 @@
 
 - Token-level highlighting (keywords, built-in types/constants, booleans, literals, comments, operators, and punctuation) is handled by `YarSyntaxHighlighter`.
 - Semantic highlighting is layered on top via `YarAnnotator`, mirroring the Yar Tree-sitter capture categories for namespaces, import paths, type names, type parameters, built-in types/functions, function and method declarations/calls, parameters, fields/properties, enum cases, constants, payload variables, and modifier keywords.
-- `return` annotations target only the keyword token so return-expression highlighting is not overwritten.
+- `return` and `spawn` annotations target only the keyword token so expression highlighting is not overwritten.
 - Function call highlighting processes all `CallArgs` children in a `PostfixExpr`, supporting chained call highlighting (e.g., `a.b().c()`) and generic call targets such as `chan_new[T](...)`.
-- Qualified type names (e.g., `pkg.Type`) highlight only the last identifier as a type name or built-in type.
+- An imported package before a dot (e.g., `pkg` in `pkg.Type` or `pkg.call()`) is a namespace. The other identifiers of a qualified type name are type names or built-in types.
 - All semantic annotations use `HighlightSeverity.INFORMATION` with `TextAttributesKey` mappings to standard IntelliJ defaults.
+- The standard defaults have no color for types and calls, so `src/main/resources/colorSchemes/` sets colors for types, type parameters, calls, and namespaces in the `Default` and `Darcula` schemes and the schemes that inherit from them.
 
 ## Completion Strategy
 
