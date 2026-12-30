@@ -14,14 +14,12 @@ IntelliJ IDEA 2024.3 and later.
 - A run button next to `fn main()`, and run configurations for `yar run` and
   `yar build`
 
-If you'd like different colors, you can change them in **Settings > Editor > Color
-Scheme > Yar**.
+Colors are configurable in **Settings > Editor > Color Scheme > Yar**.
 
 ## Install
 
-The plugin isn't in the JetBrains Marketplace yet, so for now you have to build it
-yourself. The build needs JDK 25 exactly; newer and older versions fail. On macOS with
-Homebrew:
+The plugin is not in the JetBrains Marketplace yet and must be built from source. The
+build requires JDK 25; other versions fail. On macOS with Homebrew:
 
 ```bash
 brew install openjdk@25
@@ -32,8 +30,7 @@ cd yar-jetbrains
 ./gradlew buildPlugin
 ```
 
-The first build takes a while because it downloads IntelliJ IDEA. Once it's done, go to
-your IDE:
+The first build downloads IntelliJ IDEA. To install the result in the IDE:
 
 1. Open **Settings > Plugins**.
 2. Click the gear icon and choose **Install Plugin from Disk**.
@@ -41,17 +38,17 @@ your IDE:
 
 ### Connect it to Yar
 
-Highlighting, completion, and navigation work on their own, but errors and run buttons
-need the `yar` program, so
-[install Yar](https://github.com/yarlson/yar/blob/main/docs/cli.md#install) if you
-haven't already. The plugin looks for it in these places, in order:
+Diagnostics and run configurations require the `yar` program
+([install guide](https://github.com/yarlson/yar/blob/main/docs/cli.md#install)).
+Highlighting, completion, and navigation work without it. The plugin searches for `yar`
+in this order:
 
 1. the path in the `YAR_PATH` environment variable
 2. your `PATH`
 3. `~/.yar`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`, and `~/.local/bin`
 
-If errors don't show up, set `YAR_PATH` to the full path of `yar` and restart the IDE.
-On Windows you always need to set it.
+If diagnostics are missing, set `YAR_PATH` to the full path of `yar` and restart the IDE.
+On Windows, `YAR_PATH` is always required.
 
 ## Live templates
 
@@ -79,8 +76,8 @@ Type one of these and press Tab:
 | `./gradlew validatePlugin` | Run everything CI runs. This downloads several IDEs, which adds up to many gigabytes. |
 
 The grammar lives in `src/main/grammars`, with tokens in `Yar.flex` and syntax in
-`Yar.bnf`. The build generates the lexer and parser from those two files, so don't edit
-anything in `src/main/gen` by hand. The rest of the plugin is Kotlin, in
+`Yar.bnf`. The build generates the lexer and parser into `src/main/gen`, which must not be
+edited by hand. The rest of the plugin is Kotlin, in
 `src/main/kotlin`, and the [project summary](docs/context/summary.md) explains how it
 fits together.
 
