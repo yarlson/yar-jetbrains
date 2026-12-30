@@ -26,8 +26,8 @@ JDK 25. Another version does not work. On macOS with Homebrew:
 brew install openjdk@25
 export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
 
-git clone https://github.com/yarlson/yar-plugin.git
-cd yar-plugin
+git clone https://github.com/yarlson/yar-jetbrains.git
+cd yar-jetbrains
 ./gradlew buildPlugin
 ```
 

@@ -53,7 +53,7 @@ All hand-written Kotlin source lives under `dev.yarlson.yar` in `src/main/kotlin
 - `YAR_REVISION` and `scripts/verify-yar-compat.sh` -- pinned compiler compatibility contract and local/CI verification entrypoint
 - `.github/workflows/ci.yml` -- JDK 25 language compatibility and plugin validation workflow
 - `gradle.properties` -- plugin metadata, platform version, and build settings
-- `settings.gradle.kts` -- project name (`yar-plugin`)
+- `settings.gradle.kts` -- project name (`yar-jetbrains`)
 - Requires JDK 25 toolchain (`jvmToolchain(25)`), JVM target 21
 - Lexer and parser generation tasks run before Kotlin/Java compilation
 - `validatePlugin` runs `test`, `verifyPluginProjectConfiguration`, `verifyPluginStructure`, and `verifyPlugin`

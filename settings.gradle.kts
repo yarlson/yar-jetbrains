@@ -1,1 +1,1 @@
-rootProject.name = "yar-plugin"
+rootProject.name = "yar-jetbrains"
