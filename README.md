@@ -1,176 +1,94 @@
-# Yar IntelliJ Plugin
+# Yar for JetBrains IDEs
 
-IntelliJ IDEA language support plugin for the [Yar](https://yarlson.dev) programming language.
+This plugin adds the [Yar](https://github.com/yarlson/yar) language to IntelliJ
+IDEA 2024.3 and later.
 
-## Features
+## What you get
 
-### Syntax & Highlighting
+- **Reading:** highlighting that knows types, functions, parameters, and enum
+  cases. Code folding, matching braces, and a structure view.
+- **Writing:** completion for names, `std/` packages, and builtin functions.
+  Formatting, templates, and spelling checks in comments.
+- **Moving around:** go to definition, find usages, go to symbol, rename, and
+  quick documentation.
+- **Errors:** the messages of `yar check`, in the editor.
+- **Running:** a run button next to `fn main()`, and run configurations for
+  `yar run` and `yar build`.
 
-- Lexer-based syntax highlighting for keywords, built-in types/constants, booleans, strings, characters, numbers, comments, operators, and delimiters
-- Semantic highlighting aligned with Yar Tree-sitter captures: namespaces, import paths, type names, type parameters, built-in types/functions, function and method declarations/calls, parameters, fields/properties, enum cases, constants, and payload variables
-- Configurable color scheme (Settings > Editor > Color Scheme > Yar)
+You can change the colors in **Settings > Editor > Color Scheme > Yar**.
 
-### Editor
+## Install
 
-- Brace matching for `{}`, `[]`, `()`
-- Auto-closing quotes
-- Line commenting (`Cmd+/` / `Ctrl+/`)
-- Code folding for functions, structs, interfaces, enums, blocks, and import groups
-- Code formatting with spacing and indentation rules (`Cmd+Alt+L` / `Ctrl+Alt+L`)
-- Spellchecking in comments and strings
-- TODO/FIXME highlighting in comments
-- Live templates (`fn`, `pfn`, `main`, `st`, `en`, `iface`, `if`, `ife`, `for`, `fori`, `match`, `err`, `imp`)
-
-### Navigation
-
-- Structure view with named errors, structs (fields), interfaces (methods), enums (cases), and functions
-- Go to definition (`Cmd+B` / `Ctrl+B`)
-- Find usages (`Alt+F7`)
-- Go to symbol (`Cmd+Alt+O` / `Ctrl+Alt+Shift+N`)
-- Rename refactoring (`Shift+F6`)
-
-### Code Intelligence
-
-- Code completion for keywords, builtin types/functions, `std/<package>` imports, and local symbols
-- Quick documentation for builtins, stdlib packages, and all declarations (`F1` / `Ctrl+Q`)
-
-### External Integration
-
-- External annotator using `yar check` for real compiler diagnostics
-- Run configurations for `yar run` and `yar build`
-- Gutter run icons for `fn main()`
-- Auto-detection of `yar` executable from PATH, common locations, or `YAR_PATH` env var
-
-## Requirements
-
-- IntelliJ IDEA 2024.3+ (build 243+)
-- JDK 25+
-- [Yar compiler](https://github.com/yarlson/yar) (for run configs and external diagnostics)
-
-## Installation
-
-### From Source
+The plugin is not in the JetBrains Marketplace yet, so you build it. You need
+JDK 25. Another version does not work. On macOS with Homebrew:
 
 ```bash
-git clone <repo-url>
+brew install openjdk@25
+export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
+
+git clone https://github.com/yarlson/yar-plugin.git
 cd yar-plugin
-export JAVA_HOME="$(brew --prefix openjdk)"
-export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew buildPlugin
 ```
 
-Install from `build/distributions/yar-plugin-*.zip` via Settings > Plugins > Install Plugin from Disk.
+The first build downloads IntelliJ IDEA, so it takes a while. Then, in the IDE:
 
-### Development Sandbox
+1. Open **Settings > Plugins**.
+2. Click the gear icon, and choose **Install Plugin from Disk**.
+3. Select the zip file in `build/distributions`.
 
-```bash
-./gradlew runIde
-```
+### Connect it to Yar
 
-Opens an IntelliJ instance with the plugin loaded for testing.
+For errors and run buttons, the plugin needs the `yar` program.
+[Install Yar](https://github.com/yarlson/yar/blob/main/docs/cli.md#install) first.
+The plugin looks for it in this order:
 
-## Yar Language
+1. the file that the environment variable `YAR_PATH` names
+2. your `PATH`
+3. `/opt/homebrew/bin`, `/usr/local/bin`, `~/go/bin`, and `~/.local/bin`
 
-Yar is a compiled programming language with Go-like syntax, LLVM backend, explicit error handling, and no exceptions.
+If the errors do not appear, set `YAR_PATH` to the full path of `yar`, and start
+the IDE again. On Windows, always set `YAR_PATH`. Highlighting, completion, and
+navigation work without `yar`.
 
-```
-package main
+## Templates
 
-import "std/strings"
+Type a word and press Tab:
 
-error InvalidName
+| Word | Result |
+| --- | --- |
+| `main` | a `main` function |
+| `fn`, `pfn` | a function, a public function |
+| `st`, `en`, `iface` | a struct, an enum, an interface |
+| `if`, `ife` | `if`, `if` with `else` |
+| `for`, `fori` | a loop with a condition, a loop with a counter |
+| `match` | a `match` statement |
+| `err` | an `or \|err\|` block |
+| `imp` | an import |
 
-pub struct User {
-    name str
-    age i32
-}
+## Develop
 
-enum Status {
-    Active
-    Inactive { reason str }
-}
+| Command | What it does |
+| --- | --- |
+| `./gradlew runIde` | Start a separate IDE with the plugin. |
+| `./gradlew test` | Run the tests. |
+| `./gradlew buildPlugin` | Make the zip file. |
+| `./scripts/verify-yar-compat.sh` | Parse the syntax example of the compiler. |
+| `./gradlew validatePlugin` | Run every check, as CI does. It downloads several IDEs, which take many gigabytes. |
 
-fn (u User) greet(other str) !str {
-    if strings.contains(other, " ") {
-        return error.InvalidName
-    }
-    return u.name + ": hello, " + other
-}
+The grammar is in `src/main/grammars`: `Yar.flex` for tokens and `Yar.bnf` for
+syntax. The build generates the lexer and the parser from these files, so do not
+edit `src/main/gen`. The Kotlin code is in `src/main/kotlin`.
 
-pub fn main() i32 {
-    user := User{name: "Alice", age: 30}
-    msg := user.greet("Bob") or |err| {
-        print("error\n")
-        return 1
-    }
-    print(msg)
-    return 0
-}
-```
+`YAR_REVISION` names the compiler commit that the grammar follows. The
+compatibility script reads that commit from `../yar`, or from the directory in
+`YAR_REPO`.
 
-Key language features: package-owned named errors, public struct fields, structs, interfaces, enums with payloads, generics, methods with receivers, pointers, slices, maps, channels, closures, `taskgroup` / `spawn`, `match` statements, error propagation (`?`) and handling (`or |err| {}`).
+For the design of the plugin, read the
+[project summary](docs/context/summary.md).
 
-## Development
+## Related
 
-### Build Commands
-
-| Command                                      | Description                                      |
-| -------------------------------------------- | ------------------------------------------------ |
-| `./gradlew build`                            | Compile, test, and check                         |
-| `./gradlew buildPlugin`                      | Build distributable plugin zip                   |
-| `./gradlew generateLexer generateParser`     | Regenerate lexer/parser from grammar files       |
-| `./gradlew runIde`                           | Launch sandbox IDE with plugin                   |
-| `./gradlew test`                             | Run tests                                        |
-| `./gradlew verifyPluginProjectConfiguration` | Validate IntelliJ plugin project configuration |
-| `./gradlew verifyPluginStructure`            | Verify plugin structure                          |
-| `./gradlew verifyPlugin`                     | Check binary compatibility with configured IDEs  |
-| `./gradlew validatePlugin`                   | Run tests and all plugin validation checks       |
-| `./scripts/verify-yar-compat.sh`             | Parse the pinned compiler syntax-surface fixture |
-| `./gradlew clean`                            | Clean build artifacts and generated sources      |
-
-`YAR_REVISION` pins the compiler language revision used by syntax compatibility
-tests. The compatibility script uses `../yar` by default; set `YAR_REPO` to a
-different Yar checkout when needed.
-
-### Project Structure
-
-```
-src/main/
-├── grammars/
-│   ├── Yar.bnf                    # Grammar-Kit BNF grammar
-│   └── Yar.flex                   # JFlex lexer definition
-├── kotlin/dev/yarlson/yar/
-│   ├── YarLanguage.kt             # Language singleton
-│   ├── YarFileType.kt             # .yar file type
-│   ├── YarIcons.kt                # Plugin icons
-│   ├── lexer/                     # FlexAdapter wrapper
-│   ├── parser/                    # ParserDefinition
-│   ├── psi/                       # PSI types, token sets, named elements, element factory
-│   ├── highlighting/              # Syntax highlighter, semantic annotator, color settings
-│   ├── editor/                    # Brace matcher, commenter, folding, quote handler, spellcheck, TODO, live templates
-│   ├── structure/                 # Structure view
-│   ├── references/                # Reference resolution
-│   ├── navigation/                # Find usages, go-to-symbol
-│   ├── completion/                # Code completion
-│   ├── documentation/             # Quick documentation
-│   ├── formatter/                 # Code formatting
-│   ├── external/                  # External annotator (yar check)
-│   └── run/                       # Run configurations, line markers
-├── gen/                           # Generated lexer/parser/PSI (not committed)
-└── resources/
-    ├── META-INF/plugin.xml        # Plugin descriptor
-    ├── liveTemplates/Yar.xml      # Live template definitions
-    └── icons/yar.svg              # File icon
-```
-
-### Technology Stack
-
-- **Kotlin** 2.4.0 + **JDK 25** (Java 21 bytecode target)
-- **IntelliJ Platform Gradle Plugin** 2.16.0
-- **Grammar-Kit** 2023.3.0.3 (BNF parser generation)
-- **JFlex** (lexer generation)
-- **IntelliJ Platform SDK** 2024.3
-
----
-
-**Vendor**: [yarlson.dev](https://yarlson.dev)
+- [Yar](https://github.com/yarlson/yar), the language
+- [tree-sitter-yar](https://github.com/yarlson/tree-sitter-yar), for Neovim and
+  other tools
