@@ -27,10 +27,11 @@ class YarSyntaxHighlighter : SyntaxHighlighterBase() {
             tokenType in YarTokenSets.KEYWORDS -> KEYWORD_KEYS
             tokenType == YarTypes.INTEGER_LITERAL -> NUMBER_KEYS
             tokenType == YarTypes.CHAR_LITERAL -> CHARACTER_KEYS
-            tokenType == YarTypes.STRING_LITERAL -> STRING_KEYS
+            tokenType in YarTokenSets.STRING_PARTS -> STRING_KEYS
             tokenType == YarTypes.LINE_COMMENT -> COMMENT_KEYS
             tokenType == YarTypes.LPAREN || tokenType == YarTypes.RPAREN -> PAREN_KEYS
-            tokenType == YarTypes.LBRACE || tokenType == YarTypes.RBRACE -> BRACE_KEYS
+            tokenType == YarTypes.LBRACE || tokenType == YarTypes.RBRACE ||
+                tokenType == YarTypes.INTERPOLATION_END -> BRACE_KEYS
             tokenType == YarTypes.LBRACKET || tokenType == YarTypes.RBRACKET || tokenType == YarTypes.PIPE -> BRACKET_KEYS
             tokenType == YarTypes.COMMA -> COMMA_KEYS
             tokenType == YarTypes.DOT -> DOT_KEYS
@@ -91,8 +92,9 @@ class YarSyntaxHighlighter : SyntaxHighlighterBase() {
         private val OPERATOR_TOKENS = setOf(
             YarTypes.EQ, YarTypes.COLON_ASSIGN,
             YarTypes.PLUS_EQ, YarTypes.MINUS_EQ, YarTypes.STAR_EQ, YarTypes.SLASH_EQ, YarTypes.PERCENT_EQ,
+            YarTypes.AMP_EQ, YarTypes.PIPE_EQ, YarTypes.CARET_EQ, YarTypes.SHL_EQ, YarTypes.SHR_EQ, YarTypes.USHR_EQ,
             YarTypes.BANG, YarTypes.QUESTION,
-            YarTypes.AMP,
+            YarTypes.AMP, YarTypes.CARET, YarTypes.SHL, YarTypes.SHR, YarTypes.USHR, YarTypes.AT,
             YarTypes.PLUS, YarTypes.MINUS, YarTypes.STAR, YarTypes.SLASH, YarTypes.PERCENT,
             YarTypes.LT, YarTypes.GT, YarTypes.LT_EQ, YarTypes.GT_EQ,
             YarTypes.EQ_EQ, YarTypes.BANG_EQ,

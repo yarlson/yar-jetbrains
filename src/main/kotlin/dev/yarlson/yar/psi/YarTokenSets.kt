@@ -10,7 +10,12 @@ object YarTokenSets {
     val WHITE_SPACES = TokenSet.create(com.intellij.psi.TokenType.WHITE_SPACE)
 
     @JvmField
-    val STRINGS = TokenSet.create(YarTypes.STRING_LITERAL, YarTypes.CHAR_LITERAL)
+    val STRING_PARTS = TokenSet.create(
+        YarTypes.STRING_LITERAL, YarTypes.STRING_START, YarTypes.STRING_MIDDLE, YarTypes.STRING_END,
+    )
+
+    @JvmField
+    val STRINGS = TokenSet.orSet(STRING_PARTS, TokenSet.create(YarTypes.CHAR_LITERAL))
 
     @JvmField
     val KEYWORDS = TokenSet.create(

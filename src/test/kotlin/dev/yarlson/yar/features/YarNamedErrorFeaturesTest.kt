@@ -36,9 +36,9 @@ class YarNamedErrorFeaturesTest : BasePlatformTestCase() {
 
         val completions = myFixture.completeBasic().orEmpty().map { it.lookupString }
 
-        assertContainsElements(completions, "std/strings")
+        assertContainsElements(completions, "std/strings", "std/http")
         assertFalse(completions.contains("strings"))
-        assertFalse(completions.contains("std/http"))
+        assertFalse(completions.contains("http"))
     }
 
     fun testNamedErrorDocumentationIncludesVisibility() {

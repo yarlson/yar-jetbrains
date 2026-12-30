@@ -28,6 +28,17 @@ class YarFormattingModelBuilder : FormattingModelBuilder {
             val common = settings.getCommonSettings(YarLanguage)
 
             return SpacingBuilder(settings, YarLanguage)
+                // A space here would change the text of the string
+                .after(YarTypes.STRING_START).spaceIf(false)
+                .after(YarTypes.STRING_MIDDLE).spaceIf(false)
+                .around(YarTypes.INTERPOLATION_END).spaceIf(false)
+
+                // Binary operators that share a token with another use
+                .aroundInside(YarTypes.PIPE, YarTypes.ADDITIVE_EXPR).spaceIf(true)
+                .aroundInside(YarTypes.AMP, YarTypes.MULTIPLICATIVE_EXPR).spaceIf(true)
+
+                .after(YarTypes.AT).spaceIf(false)
+
                 // After commas
                 .after(YarTypes.COMMA).spaceIf(true)
                 .before(YarTypes.COMMA).spaceIf(false)
@@ -44,6 +55,12 @@ class YarFormattingModelBuilder : FormattingModelBuilder {
                 .around(YarTypes.STAR_EQ).spaceIf(true)
                 .around(YarTypes.SLASH_EQ).spaceIf(true)
                 .around(YarTypes.PERCENT_EQ).spaceIf(true)
+                .around(YarTypes.AMP_EQ).spaceIf(true)
+                .around(YarTypes.PIPE_EQ).spaceIf(true)
+                .around(YarTypes.CARET_EQ).spaceIf(true)
+                .around(YarTypes.SHL_EQ).spaceIf(true)
+                .around(YarTypes.SHR_EQ).spaceIf(true)
+                .around(YarTypes.USHR_EQ).spaceIf(true)
 
                 // Around binary operators
                 .around(YarTypes.PLUS).spaceIf(true)
@@ -51,6 +68,10 @@ class YarFormattingModelBuilder : FormattingModelBuilder {
                 .around(YarTypes.STAR).spaceIf(true)
                 .around(YarTypes.SLASH).spaceIf(true)
                 .around(YarTypes.PERCENT).spaceIf(true)
+                .around(YarTypes.CARET).spaceIf(true)
+                .around(YarTypes.SHL).spaceIf(true)
+                .around(YarTypes.SHR).spaceIf(true)
+                .around(YarTypes.USHR).spaceIf(true)
                 .around(YarTypes.EQ_EQ).spaceIf(true)
                 .around(YarTypes.BANG_EQ).spaceIf(true)
                 .around(YarTypes.LT).spaceIf(true)
