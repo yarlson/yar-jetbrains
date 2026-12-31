@@ -200,7 +200,7 @@ functionDecl ::= pubModifier? 'fn' receiver? IDENTIFIER typeParamList?
 
 needsClause ::= 'needs' '{' typeList? '}' {pin=2}
 
-testDecl ::= 'test' STRING_LITERAL ('(' paramList? ')')? block {pin=2}
+testDecl ::= 'test' STRING_LITERAL ('(' paramList? ')')? needsClause? block {pin=2}
 
 receiver ::= '(' moveModifier? IDENTIFIER typeExpr ')' {pin=1}
 

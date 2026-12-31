@@ -50,6 +50,16 @@ class YarParserTest : ParsingTestCase("parser", "yar", YarParserDefinition()) {
         assertEquals(3, PsiTreeUtil.findChildrenOfType(file, YarSpawnExpr::class.java).size)
     }
 
+    fun testATestCanNeedServices() {
+        assertNoErrors(createPsiFile("services", """
+            package main
+            test "reads" needs { fs.Read } {
+            }
+            test "generated" (value i32) needs { fs.Read, time.Clock } {
+            }
+        """.trimIndent()))
+    }
+
     fun testMoveIsAModifierOnlyBeforeANamedParameter() {
         val file = createPsiFile("move", "package main\nfn f(move xs []i32, move i32) void {\n}")
         ensureParsed(file)

@@ -67,7 +67,11 @@ class YarAnnotator : Annotator {
     }
 
     private fun highlightDotAccess(element: YarDotAccess, holder: AnnotationHolder) {
-        val key = if (element.reference?.resolve() is YarErrorDecl) CONSTANT else FIELD
+        val key = when {
+            element.reference?.resolve() is YarErrorDecl -> CONSTANT
+            element.identifier?.text?.first()?.isUpperCase() == true -> TYPE_NAME
+            else -> FIELD
+        }
         highlightDeclName(element.identifier, key, holder)
     }
 

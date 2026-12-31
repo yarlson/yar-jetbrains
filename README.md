@@ -18,8 +18,16 @@ Colors are configurable in **Settings > Editor > Color Scheme > Yar**.
 
 ## Install
 
-The plugin is not in the JetBrains Marketplace yet and must be built from source. The
-build requires JDK 25; other versions fail. On macOS with Homebrew:
+The plugin is not in the JetBrains Marketplace yet. Download
+`yar-jetbrains-0.2.0.zip` from the
+[latest release](https://github.com/yarlson/yar-jetbrains/releases/latest), and install it in
+the IDE:
+
+1. Open **Settings > Plugins**.
+2. Click the gear icon and choose **Install Plugin from Disk**.
+3. Pick the zip file.
+
+To build the zip file from source, use JDK 25; other versions fail. On macOS with Homebrew:
 
 ```bash
 brew install openjdk@25
@@ -30,11 +38,7 @@ cd yar-jetbrains
 ./gradlew buildPlugin
 ```
 
-The first build downloads IntelliJ IDEA. To install the result in the IDE:
-
-1. Open **Settings > Plugins**.
-2. Click the gear icon and choose **Install Plugin from Disk**.
-3. Pick the zip file in `build/distributions`.
+The first build downloads IntelliJ IDEA. The result is in `build/distributions`.
 
 ### Connect it to Yar
 

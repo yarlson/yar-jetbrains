@@ -8,7 +8,7 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 - Top-level declarations: named `error`, `struct`, `interface`, `enum`, and `fn` (function). All may have an optional `pub` visibility modifier.
 - Identifiers may start with `_` or a Unicode letter and may continue with those characters or ASCII digits, matching the compiler lexer.
 
-- `test "name" { ... }` declares a test, with optional parameters for generated inputs.
+- `test "name" { ... }` declares a test, with optional parameters for generated inputs and an optional `needs { Service }`.
 - `struct` and `interface` declarations and interface methods accept attributes such as `@derive(json)`, `@status(404, error.NotFound)`, and `@get("/path")`.
 
 ## Type System

@@ -117,6 +117,23 @@ class YarHighlightingTest : BasePlatformTestCase() {
         assertHighlighted(infos, "pkg", YarAnnotator.NAMESPACE)
     }
 
+    fun testAServiceInACallLooksLikeAType() {
+        myFixture.configureByText(
+            "service.yar",
+            """
+            package main
+            import "std/fs"
+            fn main() !void {
+                fs.Read.read_file("a")?
+            }
+            """.trimIndent()
+        )
+        val infos = myFixture.doHighlighting()
+        assertHighlighted(infos, "fs", YarAnnotator.NAMESPACE)
+        assertHighlighted(infos, "Read", YarAnnotator.TYPE_NAME)
+        assertHighlighted(infos, "read_file", YarAnnotator.FUNCTION_METHOD_CALL)
+    }
+
     fun testEscapesAndInterpolationStandOutInStrings() {
         myFixture.configureByText("escapes.yar", "package main\nfn f(n i32) str {\n    return \"a\\n\${n}b\\t\"\n}\n")
 
