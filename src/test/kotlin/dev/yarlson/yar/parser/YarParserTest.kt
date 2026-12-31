@@ -44,6 +44,12 @@ class YarParserTest : ParsingTestCase("parser", "yar", YarParserDefinition()) {
         assertEquals(1, PsiTreeUtil.findChildrenOfType(file, YarRaceExpr::class.java).size)
     }
 
+    fun testSpawnIsAnExpression() {
+        val file = parse("t := spawn g(1)\nj := Job{running: spawn fn() void {\n}()}\nspawn g(2)")
+
+        assertEquals(3, PsiTreeUtil.findChildrenOfType(file, YarSpawnExpr::class.java).size)
+    }
+
     fun testMoveIsAModifierOnlyBeforeANamedParameter() {
         val file = createPsiFile("move", "package main\nfn f(move xs []i32, move i32) void {\n}")
         ensureParsed(file)

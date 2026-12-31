@@ -94,6 +94,7 @@ class YarCompletionContributor : CompletionContributor() {
                 "void" to "empty return type",
                 "noreturn" to "never returns",
                 "error" to "error type",
+                "task" to "running task",
             )
 
             private val BUILTIN_FUNCTIONS = listOf(

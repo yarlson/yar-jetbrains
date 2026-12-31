@@ -165,6 +165,7 @@ class YarDocumentationProvider : AbstractDocumentationProvider() {
             "void" to "<pre>type void</pre><p>Empty return type for functions that return nothing.</p>",
             "noreturn" to "<pre>type noreturn</pre><p>Return type for functions that never return (e.g., panic).</p>",
             "error" to "<pre>type error</pre><p>Error type. Constructed as <code>error.Name</code>.</p>",
+            "task" to "<pre>type task</pre><p>Owns a running task. The task is canceled when the value goes out of scope.</p>",
             "chan" to "<pre>type chan[T]</pre><p>Bounded typed channel used for structured concurrency.</p>",
         )
     }

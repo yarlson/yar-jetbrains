@@ -13,7 +13,7 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 
 ## Type System
 
-- Primitive/builtin types: `bool`, `i32`, `i64`, `str`, `void`, `noreturn`, `error`
+- Primitive/builtin types: `bool`, `i32`, `i64`, `str`, `void`, `noreturn`, `error`, `task`
 - Composite types: structs (with package-private or `pub` fields), interfaces (with methods), enums (with cases and inherently public payload fields)
 - Type constructors: pointers (`*T`), arrays (`[N]T`), slices (`[]T`), maps (`map[K]V`), channels (`chan[T]`), function types (`fn(T) R`), errorable types (`!T`)
 - Generic type parameters via bracket syntax: `Name[T]`
@@ -23,7 +23,7 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 - Precedence from lowest to highest: handle (`or |err| { ... }`), logical or, logical and, equality, comparison, additive, multiplicative, unary, postfix
 - Postfix operations: function call, dot access, index/slice, error propagation (`?`)
 - Struct literal expressions: `TypeName{ field: value, ... }` and qualified `pkg.TypeName{ field: value, ... }`
-- Primary expressions: grouping, function literals, taskgroup expressions, array/slice/map literals, error literals, bool/nil/int/string literals, identifiers
+- Primary expressions: grouping, function literals, taskgroup and `spawn` expressions, array/slice/map literals, error literals, bool/nil/int/string literals, identifiers
 
 - Interpolated strings: `"${expression}"`. A string without interpolation is one `STRING_LITERAL` token; the lexer splits other strings at each expression.
 - `race T { ... }` is an expression when a result type follows `race` on the same line. Otherwise `race` is a name.
@@ -33,7 +33,7 @@ The plugin's grammar defines the following Yar language constructs. This is the 
 ## Statements
 
 - Variable declarations: `var name Type`, optional initialization with `var name Type = expr`, and short declarations `name := expr`
-- Control flow: standalone blocks, `if`/`else`, `for` (with optional C-style clause or condition), `break`, `continue`, `return`, `match`/`case`, `spawn`
+- Control flow: standalone blocks, `if`/`else`, `for` (with optional C-style clause or condition), `break`, `continue`, `return`, `match`/`case`
 - `provide { Service = value } { ... }` and `assert expression`
 - Assignment and expression statements
 

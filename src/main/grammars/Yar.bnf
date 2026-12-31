@@ -279,7 +279,6 @@ statement ::= varDeclStmt
             | continueStmt
             | returnStmt
             | matchStmt
-            | spawnStmt
             | provideStmt
             | assertStmt
             | assignOrExprStmt
@@ -328,8 +327,6 @@ matchStmt ::= 'match' expression '{' matchArm* matchElseArm? '}' {pin=1}
 matchArm ::= 'case' qualifiedName ('(' IDENTIFIER ')')? block {pin=1}
 
 matchElseArm ::= 'else' block {pin=1}
-
-spawnStmt ::= 'spawn' expression {pin=1}
 
 provideStmt ::= 'provide' '{' providedServices? '}' block {pin=2}
 
@@ -407,6 +404,7 @@ primaryExpr ::= groupExpr
               | functionLiteralExpr
               | taskgroupExpr
               | raceExpr
+              | spawnExpr
               | sliceLiteralExpr
               | arrayLiteralExpr
               | mapLiteralExpr
@@ -424,6 +422,8 @@ groupExpr ::= '(' expression ')' {pin=1}
 functionLiteralExpr ::= 'fn' '(' paramList? ')' errorableMarker? typeExpr block {pin=1}
 
 taskgroupExpr ::= 'taskgroup' typeExpr block {pin=1}
+
+spawnExpr ::= 'spawn' expression {pin=1}
 
 // `race` is a name unless a result type follows it on the same line.
 raceExpr ::= 'race' <<sameLine>> &(IDENTIFIER | '!' | 'map' | 'error' | '[' ']') typeExpr block {pin=3}

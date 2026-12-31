@@ -47,7 +47,7 @@ class YarAnnotator : Annotator {
             is YarReturnStmt -> highlightChildToken(element, YarTypes.RETURN_KW, YarSyntaxHighlighter.KEYWORD, holder)
             is YarBreakStmt -> highlight(element, YarSyntaxHighlighter.KEYWORD, holder)
             is YarContinueStmt -> highlight(element, YarSyntaxHighlighter.KEYWORD, holder)
-            is YarSpawnStmt -> highlight(element.firstChild, YarSyntaxHighlighter.KEYWORD, holder)
+            is YarSpawnExpr -> highlight(element.firstChild, YarSyntaxHighlighter.KEYWORD, holder)
             is YarDotAccess -> highlightDotAccess(element, holder)
             is YarPostfixExpr -> {
                 highlightPackagePrefix(element, holder)
@@ -197,7 +197,7 @@ class YarAnnotator : Annotator {
         val KEYWORD_MODIFIER = createTextAttributesKey("YAR_SEMANTIC_KEYWORD_MODIFIER", YarSyntaxHighlighter.KEYWORD_MODIFIER)
 
         private val ESCAPE = Regex("""\\.|\$\{""")
-        private val BUILTIN_TYPES = setOf("bool", "i32", "i64", "str", "void", "noreturn", "error")
+        private val BUILTIN_TYPES = setOf("bool", "i32", "i64", "str", "void", "noreturn", "error", "task")
         private val BUILTIN_FUNCTIONS = setOf(
             "print",
             "panic",
